@@ -120,6 +120,16 @@ export function saveRound(plotId: string | null, round: PlotRound): string | nul
   return writeStorage(PLOTS_KEY, [record, ...others]) ? record.id : null;
 }
 
+// แก้คำตอบของรอบล่าสุด (เช่น เพิ่งรู้ค่า pH) เป็นการแก้ให้ถูก ไม่ใช่การตรวจรอบใหม่ จึงไม่ย้ายของเดิมไป earlier
+// ผลแล็บและรอบปลูกยังอยู่ คืน true ถ้าบันทึกสำเร็จ
+export function correctLatestRound(plotId: string, round: PlotRound): boolean {
+  const list = loadSavedPlots();
+  const old = list.find((record) => record.id === plotId);
+  if (!old) return false;
+  const record: PlotRecord = { ...old, ...round, name: round.plot.name };
+  return writeStorage(PLOTS_KEY, [record, ...list.filter((item) => item.id !== plotId)]);
+}
+
 // รหัสไม่ซ้ำ: เวลา + เลขสุ่ม (บันทึกเร็ว ๆ ในมิลลิวินาทีเดียวกันก็ไม่ชน)
 export function newPlotId(prefix = "p"): string {
   return `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;

@@ -1,16 +1,17 @@
-import { cropById, guides } from "./data/index.ts";
+import { HashRouter, Navigate, Route, Routes } from "react-router";
+import { Home } from "./features/home/Home.tsx";
+import { PlanPage } from "./features/plan/PlanPage.tsx";
+import { PlotForm } from "./features/plot/PlotForm.tsx";
 
-// หน้าชั่วคราวของจุดตรวจ A มีไว้ยืนยันว่า build แล้วแกนกับข้อมูลโหลดได้ หน้าจอจริงเริ่มทำในจุดตรวจ B
 export function App() {
   return (
-    <main style={{ maxWidth: "var(--page-width)", margin: "0 auto", padding: "var(--space-4) var(--space-3)" }}>
-      <h1>AgroEye 3.0</h1>
-      <p>กำลังสร้างหน้าจอใหม่ ข้อมูลที่พร้อมแล้ว:</p>
-      <ul>
-        {guides.map((guide) => (
-          <li key={guide.cropId}>คู่มือ{cropById(guide.cropId)?.nameTh}</li>
-        ))}
-      </ul>
-    </main>
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/plot/:plotId" element={<PlotForm />} />
+        <Route path="/plan/:cropId" element={<PlanPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </HashRouter>
   );
 }

@@ -231,3 +231,10 @@ export interface Scenario extends Partial<PlotFactors> {
   name: string;
   source?: string;
 }
+
+/** เรื่องที่แหล่งข้อมูลแนะนำไม่ตรงกัน ตัวแรกใน positions คือค่าที่สูตรใช้ */
+export interface SourceConflict {
+  cropId: string;
+  factor: "plantingMonths";
+  positions: { months: number[]; text: string; source: string }[];
+}

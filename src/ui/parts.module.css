@@ -1,0 +1,34 @@
+.bar { background: var(--color-primary); color: #fff; min-height: 56px; display: flex; align-items: center; padding: 0 var(--space-3); }
+.brand { font-weight: 700; font-size: 1.1rem; }
+.back { color: #fff; min-height: 56px; min-width: 56px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; }
+.back:focus-visible { outline-color: var(--color-accent); }
+.page { max-width: var(--page-width); margin: 0 auto; padding: var(--space-4) var(--space-3) 64px; }
+.title { font-size: var(--text-h1); line-height: 1.35; margin: 0 0 var(--space-3); }
+.title:focus { outline: none; box-shadow: none; }
+
+.primary, .secondary, .plain {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--button-height);
+  padding: 8px var(--space-3); margin: var(--space-2) 0; border-radius: var(--radius); font: inherit; font-weight: 700;
+  text-align: center; text-decoration: none; cursor: pointer;
+}
+.primary { background: var(--color-primary); color: #fff; border: 2px solid var(--color-primary); }
+.primary:active { background: var(--color-primary-dark); }
+.secondary { background: var(--color-surface); color: var(--color-primary); border: 2px solid var(--color-primary); }
+.secondary[aria-pressed="true"] { background: var(--color-primary-tint); }
+.plain { background: none; border: 0; color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
+
+.list { margin: 0; padding-left: 1.4em; }
+.list li { margin: 0 0 var(--space-2); padding-left: 2px; }
+.list li::marker { color: var(--color-ink-soft); font-weight: 700; }
+
+.source { color: var(--color-ink-soft); }
+.source summary { min-height: 56px; display: inline-flex; align-items: center; color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.source summary::-webkit-details-marker { display: none; }
+.source p { margin: 0 0 var(--space-2); padding-left: var(--space-2); border-left: 3px solid var(--color-line); }
+.source a { display: flex; align-items: center; min-height: 56px; color: var(--color-primary); }
+
+.notice { padding: var(--space-2) var(--space-3); margin: var(--space-3) 0; border-left: 6px solid var(--color-primary); background: var(--color-primary-tint); }
+.notice strong { display: block; }
+.ok { border-color: var(--color-ok); background: var(--color-ok-tint); }
+.warn { border-color: var(--color-warn); background: var(--color-warn-tint); }
+.info { border-color: var(--color-primary); }

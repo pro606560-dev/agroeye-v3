@@ -1,0 +1,10 @@
+/* พืชแต่ละชนิดอยู่บนชั้นดินคนละชั้น เต็มความกว้างจอ */
+.layers { list-style: none; padding: 0; margin: var(--space-3) calc(var(--space-3) * -1); }
+.layers a { display: flex; align-items: center; gap: var(--space-3); min-height: 124px; padding: 6px var(--space-4); color: #fff; text-decoration: none; font-size: var(--text-h2); font-weight: 700; line-height: 1.35; }
+.layers li:nth-child(1) a { background: var(--soil-1); }
+.layers li:nth-child(2) a { background: var(--soil-2); }
+.layers li:nth-child(3) a { background: var(--soil-3); }
+.layers a:active { filter: brightness(.88); }
+.layers a:focus-visible { outline-offset: -6px; box-shadow: none; }
+.layers svg { width: 76px; height: 110px; flex: none; }
+.latest { color: var(--color-ink-soft); }
