@@ -41,3 +41,15 @@
 .how li { margin-bottom: 6px; }
 .more { margin: var(--space-3) 0; border-top: 2px solid var(--color-line); }
 .more summary { display: flex; align-items: center; min-height: 60px; font-weight: 700; color: var(--color-primary); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+
+.pick { display: block; font-weight: 700; margin-bottom: var(--space-2); }
+.pick select { display: block; width: 100%; min-height: 60px; margin-top: 6px; padding: 8px; font: inherit; color: inherit; background: var(--color-surface); border: 2px solid var(--color-line); border-radius: var(--radius); }
+
+.facts { list-style: none; padding: 0; margin: 0 0 var(--space-4); border-top: 1px solid var(--color-line); }
+.facts a { display: flex; align-items: center; gap: var(--space-1); min-height: 56px; border-bottom: 1px solid var(--color-line); color: inherit; text-decoration: none; }
+.facts a > span:first-child { min-width: 3.4em; color: var(--color-ink-soft); }
+.facts .edit { margin-left: auto; color: var(--color-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.unknown strong { color: var(--color-warn); }
+
+.sources { padding-left: 1.6em; }
+.sources a { display: flex; align-items: center; min-height: 56px; color: var(--color-primary); }

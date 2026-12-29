@@ -3,11 +3,12 @@ import { type ReactNode, useEffect, useId, useRef } from "react";
 import { Link } from "react-router";
 import { sources } from "../data/index.ts";
 import { sourceCodesOf } from "../domain/crop-logic.ts";
+import { Nav } from "./Nav.tsx";
 import s from "./parts.module.css";
 import { speak, stopSpeaking, useCanSpeak, useSpeakingId } from "./speech.ts";
 
 // โครงของทุกหน้า เปิดหน้าใหม่แล้วเลื่อนขึ้นบนสุดและย้ายโฟกัสไปที่หัวข้อ เพื่อให้โปรแกรมอ่านจอรู้ว่าเปลี่ยนหน้าแล้ว
-export function Page({ title, back, backState, picture, children }: { title: string; back?: string; backState?: unknown; picture?: ReactNode; children: ReactNode }) {
+export function Page({ title, back, backState, picture, nav = false, children }: { title: string; nav?: boolean; back?: string; backState?: unknown; picture?: ReactNode; children: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     document.title = `${title} | AgroEye`;
@@ -21,10 +22,11 @@ export function Page({ title, back, backState, picture, children }: { title: str
         {back ? <Link className={s.back} to={back} state={backState}><span aria-hidden="true">‹</span> กลับ</Link> : <span className={s.brand}>AgroEye</span>}
       </header>
       {picture}
-      <main className={s.page}>
+      <main className={nav ? `${s.page} ${s.withNav}` : s.page}>
         <h1 ref={heading} tabIndex={-1} className={s.title}>{title}</h1>
         {children}
       </main>
+      {nav && <Nav />}
     </>
   );
 }

@@ -1,14 +1,15 @@
 {
   "name": "agroeye-v3",
   "private": true,
-  "version": "3.0.0-dev.1",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -16,6 +17,7 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

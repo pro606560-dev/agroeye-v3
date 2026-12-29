@@ -1,76 +1,45 @@
 // แผนปลูก: บนสุดคือคำตัดสินกับสิ่งที่ต้องแก้ ด้านล่างแบ่งแท็บ ผลเทียบ / ปุ๋ย / ขั้นตอน / ปัญหา
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { climate, conflicts, cropById, guideByCropId } from "../../data/index.ts";
-import { DRAINAGE_WORDS, LIGHT_WORDS, NO_DATA_TEXT } from "../../domain/crop-logic.ts";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { climate, conflicts, cropById, guideByCropId, guideOrEmpty } from "../../data/index.ts";
+import { NO_DATA_TEXT } from "../../domain/crop-logic.ts";
 import { TOP_FIX_COUNT, buildPlan, planSpeech } from "../../domain/plan-logic.ts";
-import type { PlotStep } from "../../domain/plot-draft.ts";
-import { MONTH_NAMES, TEXTURE_NAMES } from "../../domain/reasons.ts";
-import type { Plot } from "../../domain/types.ts";
 import type { VerdictStatus } from "../../domain/verdict.ts";
-import { findSavedPlot, loadSavedPlots } from "../../storage/plots-store.ts";
 import { Ground } from "../../ui/Ground.tsx";
 import { Notice, Page, SourcedList, SpeakButton, button } from "../../ui/parts.tsx";
-import { plotTitle } from "../home/Home.tsx";
-import { editPlotLink, newPlotLink, planLink } from "../links.ts";
-import { UNSAVED } from "../plot/PlotForm.tsx";
+import { editPlotLink, newPlotLink, planBackLink, planLink } from "../links.ts";
+import { PlotFacts, PlotPicker, UnsavedNotice, plotTitle } from "../plot/PlotParts.tsx";
+import { usePlot } from "../plot/usePlot.ts";
 import { BothSources } from "./BothSources.tsx";
 import { FertilizerTab } from "./FertilizerTab.tsx";
-import { ProblemsTab, SoilTab, StepsTab } from "./tabs.tsx";
 import s from "./plan.module.css";
+import { ProblemsTab, SoilTab, StepsTab } from "./tabs.tsx";
 
 const TONES: Record<VerdictStatus, string> = { ready: s.ready!, wait: s.wait!, fix: s.fix!, unsuited: s.fix!, incomplete: s.incomplete! };
 const TABS = [["soil", "ผลเทียบ"], ["fertilizer", "ปุ๋ย"], ["steps", "ขั้นตอน"], ["problems", "ปัญหา"]] as const;
 type TabId = (typeof TABS)[number][0];
 
-function PlotFacts({ plot, link }: { plot: Plot; link: (step: PlotStep) => { to: string; state: unknown } }) {
-  const facts: [PlotStep, string, string | null][] = [
-    ["soil", "ดิน", plot.texture && TEXTURE_NAMES[plot.texture]],
-    ["ph", "pH", plot.ph === null ? null : String(plot.ph)],
-    ["water", "น้ำ", plot.drainage && DRAINAGE_WORDS[plot.drainage]],
-    ["month", "เดือน", plot.month === null ? null : MONTH_NAMES[plot.month - 1]!],
-    ["light", "แดด", plot.light && LIGHT_WORDS[plot.light]],
-  ];
-  return (
-    <ul className={s.facts}>
-      {facts.map(([step, label, value]) => (
-        <li key={step}>
-          <Link {...link(step)} className={value ? undefined : s.unknown}>
-            <span>{label}</span> <strong>{value ?? "ยังไม่รู้"}</strong><span className={s.edit}>แก้</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function PlanPage() {
   const { cropId = "" } = useParams();
-  const [params] = useSearchParams();
   const navigate = useNavigate();
-  const state = useLocation().state as { plot?: Plot } | null;
   const [tab, setTab] = useState<TabId>("soil");
+  const { saved, record, plot, isUnsaved, key: plotKey, from } = usePlot();
 
   const crop = cropById(cropId);
-  const guide = guideByCropId(cropId);
-  if (!crop || !guide) return <Navigate to="/" replace />;
-
-  const saved = loadSavedPlots();
-  const plotParam = params.get("plot");
-  const unsaved = plotParam === UNSAVED ? state?.plot ?? null : null;
-  const record = unsaved ? null : findSavedPlot(plotParam ?? "") ?? saved[0] ?? null;
-  const plot = unsaved ?? record?.plot;
+  if (!crop) return <Navigate to="/" replace />;
   if (!plot) return <Navigate to={newPlotLink(crop.id)} replace />;
+  const guide = guideOrEmpty(crop.id);
+  const hasGuide = guideByCropId(crop.id) !== null;
 
   const plan = buildPlan(plot, crop, guide, climate, conflicts);
   const topFixes = plan.fixGroups.slice(0, TOP_FIX_COUNT);
   const hidden = plan.fixGroups.length - topFixes.length;
-  const plotKey = record?.id ?? UNSAVED;
 
   return (
-    <Page title={`แผนปลูก${crop.nameTh}`} back="/"
+    <Page title={`แผนปลูก${crop.nameTh}`} back={planBackLink(plotKey, from)} backState={{ plot }}
       picture={<Ground cropId={crop.id} cropName={crop.nameTh} texture={plot.texture} drainage={plot.drainage} light={plot.light} />}>
-      {unsaved && <Notice kind="warn" title="ยังไม่ได้บันทึกแปลงนี้">เครื่องนี้เก็บข้อมูลไม่ได้ แผนจะหายเมื่อปิดหน้า</Notice>}
+      {isUnsaved && <UnsavedNotice />}
+      {!hasGuide && <Notice title="พืชนี้ยังไม่มีคู่มือเต็ม">แอปเทียบแปลงให้ได้ แต่ยังไม่มีวิธีแก้และขั้นตอนที่มีแหล่งอ้างอิง</Notice>}
 
       <section className={`${s.verdict} ${TONES[plan.verdict.status]}`}>
         <h2>{plan.headline}</h2>
@@ -96,14 +65,8 @@ export function PlanPage() {
 
       <section>
         <h2>{record ? plotTitle(record) : "แปลงนี้"}</h2>
-        {saved.length > 1 && record && (
-          <label className={s.pick}>เทียบกับแปลง
-            <select value={record.id} onChange={(e) => navigate(planLink(crop.id, e.target.value), { replace: true })}>
-              {saved.map((item) => <option key={item.id} value={item.id}>{plotTitle(item)}</option>)}
-            </select>
-          </label>
-        )}
-        <PlotFacts plot={plot} link={(step) => ({ to: editPlotLink(plotKey, crop.id, step), state: { plot } })} />
+        <PlotPicker saved={saved} value={record} onPick={(id) => navigate(planLink(crop.id, id, from), { replace: true })} />
+        <PlotFacts plot={plot} link={(step) => editPlotLink(plotKey, crop.id, step, from)} />
       </section>
 
       <div className={s.tabs} role="tablist" aria-label="รายละเอียดแผนปลูก"

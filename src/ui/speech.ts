@@ -1,7 +1,7 @@
 // อ่านออกเสียงภาษาไทยด้วยเสียงในเครื่อง ถ้าเครื่องไม่มีเสียงไทย ปุ่มฟังจะไม่แสดง ไม่มีปุ่มที่กดแล้วเงียบ
 import { useSyncExternalStore } from "react";
 import { SPEECH_RATES } from "../domain/config.ts";
-import { readStorage } from "../storage/storage.ts";
+import { soundOn, speechRate } from "../storage/prefs.ts";
 
 export function findThaiVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   return voices.find((voice) => /^th([-_]|$)/i.test(voice.lang)) ?? null;
@@ -32,7 +32,7 @@ export function speak(id: string, sentences: string[]) {
   if (!engine || !voice || sentences.length === 0) return;
   const mine = session;
   const finish = () => { if (mine === session) setSpeaking(null); };
-  const rate = readStorage<string>("speechRate", "normal") === "slow" ? SPEECH_RATES.slow : SPEECH_RATES.normal;
+  const rate = SPEECH_RATES[speechRate()];
   sentences.forEach((sentence, index) => {
     const utterance = new SpeechSynthesisUtterance(sentence);
     utterance.voice = voice;
@@ -49,14 +49,18 @@ export function useSpeakingId(): string | null {
   return useSyncExternalStore((listener) => { listeners.add(listener); return () => listeners.delete(listener); }, () => speakingId);
 }
 
+const subscribeVoices = (listener: () => void) => {
+  const engine = synth();
+  engine?.addEventListener("voiceschanged", listener);
+  return () => engine?.removeEventListener("voiceschanged", listener);
+};
+const thaiVoiceReady = () => findThaiVoice(synth()?.getVoices() ?? []) !== null;
+
+export function useHasThaiVoice(): boolean {
+  return useSyncExternalStore(subscribeVoices, thaiVoiceReady);
+}
+
 // เสียงบางเครื่องโหลดช้า จึงฟังเหตุการณ์ voiceschanged แล้วแสดงปุ่มเมื่อเสียงมาถึง
 export function useCanSpeak(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      const engine = synth();
-      engine?.addEventListener("voiceschanged", listener);
-      return () => engine?.removeEventListener("voiceschanged", listener);
-    },
-    () => findThaiVoice(synth()?.getVoices() ?? []) !== null && readStorage<boolean>("sound-on", true) !== false,
-  );
+  return useSyncExternalStore(subscribeVoices, () => thaiVoiceReady() && soundOn());
 }

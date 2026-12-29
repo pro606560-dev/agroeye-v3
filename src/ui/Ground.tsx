@@ -22,6 +22,13 @@ export function CropDrawing({ cropId, root = "#F3E7CF" }: { cropId: string; root
       <path d="M0 3 l-14 15 M0 3 l-6 20 M0 3 l6 20 M0 3 l14 15" stroke={root} strokeWidth="2.5" />
     </g>
   );
+  if (cropId !== "longan") return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M0 3 V-40" stroke="#A9CB72" strokeWidth="5" />
+      <path d="M0 -18 C-6 -34 -20 -36 -28 -32 C-24 -20 -12 -15 0 -18 Z M0 -32 C5 -48 18 -52 27 -48 C24 -35 13 -28 0 -32 Z" fill="#8DBB62" />
+      <path d="M0 3 l-14 15 M0 3 v22 M0 3 l14 15" stroke={root} strokeWidth="3" />
+    </g>
+  );
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path d="M0 3 V-26 M0 -20 L-12 -32 M0 -22 L12 -34" stroke="#B98A5A" strokeWidth="6" />

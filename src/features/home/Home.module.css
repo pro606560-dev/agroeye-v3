@@ -8,3 +8,6 @@
 .layers a:focus-visible { outline-offset: -6px; box-shadow: none; }
 .layers svg { width: 76px; height: 110px; flex: none; }
 .latest { color: var(--color-ink-soft); }
+.weather { border-top: 1px solid var(--color-line); margin-top: var(--space-4); }
+.weather p { margin: 0 0 4px; }
+.weather + p { margin-top: var(--space-3); }

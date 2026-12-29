@@ -24,6 +24,11 @@ export function cropById(id: string): Crop | null {
   return crops.find((crop) => crop.id === id) ?? null;
 }
 
+// พืชที่ยังไม่มีคู่มือเต็ม ใช้หน้าแผนปลูกเดียวกันได้ ส่วนที่ว่างหน้าจอบอกว่ายังไม่มีข้อมูล
+export function guideOrEmpty(cropId: string): Guide {
+  return guideByCropId(cropId) ?? { cropId, summary: null, fixes: [], steps: [], quality: [], problems: [], soilTestFertilizer: null };
+}
+
 export function guideByCropId(id: string): Guide | null {
   return guides.find((guide) => guide.cropId === id) ?? null;
 }

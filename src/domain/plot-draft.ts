@@ -19,8 +19,8 @@ export interface PlotDraft extends SoilTestAnswers {
   light: OrUnknown<PlotLight>;
 }
 
-export type PlotStep = "soil" | "ph" | "water" | "month" | "light";
-/** 4 คำถามหลัก ส่วนแสง (light) ถามทีหลังจากหน้าแผนปลูก */
+export type PlotStep = "soil" | "ph" | "water" | "month" | "light" | "name";
+/** 4 คำถามหลัก ส่วนแสง (light) และชื่อ (name) แก้ทีหลังได้ */
 export const PLOT_STEPS: PlotStep[] = ["soil", "ph", "water", "month"];
 
 export function createDraft(): PlotDraft {
@@ -59,6 +59,7 @@ export function phWord(ph: number): string {
 }
 
 export function stepError(draft: PlotDraft, step: PlotStep): string | null {
+  if (step === "name") return null;
   if (step === "ph") return draft.phUnknown ? null : phError(draft.phText);
   if (step === "soil") return draft.texture ? null : "ยังไม่ได้เลือกดิน แตะรูปที่ใกล้กับดินในแปลงที่สุด";
   if (step === "water") return draft.drainage ? null : "ยังไม่ได้เลือกคำตอบ แตะข้อที่ตรงกับแปลง หรือแตะ “ไม่ทราบ”";

@@ -32,3 +32,15 @@
 .ok { border-color: var(--color-ok); background: var(--color-ok-tint); }
 .warn { border-color: var(--color-warn); background: var(--color-warn-tint); }
 .info { border-color: var(--color-primary); }
+
+.nav { position: fixed; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--color-surface); border-top: 2px solid var(--color-line); padding-bottom: env(safe-area-inset-bottom); }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 66px; padding: 4px 0; color: var(--color-ink-soft); text-decoration: none; line-height: 1.25; border-top: 5px solid transparent; }
+.nav a[aria-current="page"] { color: var(--color-primary); font-weight: 700; border-top-color: var(--color-primary); }
+.nav a:focus-visible { outline-offset: -5px; box-shadow: none; }
+.nav svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.withNav { padding-bottom: 140px; }
+
+.danger { color: var(--color-warn); border-color: var(--color-warn); }
+.dangerFill { background: var(--color-warn); border-color: var(--color-warn); }
+.update { position: fixed; inset: 0 0 auto; z-index: 3; display: block; width: 100%; min-height: 64px; padding: var(--space-1) var(--space-3); border: 0; background: var(--color-accent); color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; }
+.update strong { display: block; }

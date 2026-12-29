@@ -2,7 +2,7 @@
 // ขั้นอยู่ใน URL (?step=) ปุ่มย้อนกลับของโทรศัพท์จึงถอยทีละคำถาม
 import { type FormEvent, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { climate, crops, guideByCropId, guides } from "../../data/index.ts";
+import { climate, cropById, crops } from "../../data/index.ts";
 import { PH_NORMAL_MAX, PH_NORMAL_MIN, PH_SLIDER_MAX, PH_SLIDER_MIN } from "../../domain/config.ts";
 import { PLOT_STEPS, type PlotDraft, type PlotStep, UNKNOWN, buildPlot, createDraft, draftFromPlot, phError, phWord, stepError } from "../../domain/plot-draft.ts";
 import { MONTH_NAMES, TEXTURE_NAMES } from "../../domain/reasons.ts";
@@ -14,13 +14,12 @@ import { parseDecimal } from "../../domain/util.ts";
 import { correctLatestRound, findSavedPlot, makeRound, saveRound } from "../../storage/plots-store.ts";
 import { readStorage, removeStorage, writeStorage } from "../../storage/storage.ts";
 import { Notice, Page, button } from "../../ui/parts.tsx";
-import { NEW_PLOT, editPlotLink, newPlotLink, planLink } from "../links.ts";
+import { NEW_PLOT, UNSAVED, afterEditLink, editPlotLink, newPlotLink, readFrom } from "../links.ts";
 import { Choice } from "./Choice.tsx";
 import { SoilTest } from "./SoilTest.tsx";
 import s from "./plot.module.css";
 
 const DRAFT_KEY = "draft"; // คำตอบที่กรอกค้างไว้ เผื่อปิดแอปกลางทาง
-export const UNSAVED = "unsaved";
 
 const TITLES: Record<PlotStep | "soil-test", string> = {
   soil: "ดินในแปลงเป็นแบบไหน",
@@ -29,6 +28,7 @@ const TITLES: Record<PlotStep | "soil-test", string> = {
   water: "ฝนตกหนักแล้ว น้ำขังนานไหม",
   month: "จะปลูกเดือนไหน",
   light: "แปลงได้แดดแบบไหน",
+  name: "ชื่อแปลง",
 };
 
 type StepProps = { draft: PlotDraft; change: (part: Partial<PlotDraft>) => void };
@@ -82,6 +82,14 @@ function WaterStep({ draft, change }: StepProps) {
   );
 }
 
+function NameField({ draft, change }: StepProps) {
+  return (
+    <label className={s.field}>ชื่อแปลง (ไม่ใส่ก็ได้)
+      <input maxLength={40} autoComplete="off" value={draft.nameText} onChange={(e) => change({ nameText: e.target.value })} />
+      <span className={s.hint}>เช่น แปลงหลังบ้าน ใช้ชื่อแปลงแทนชื่อคน</span></label>
+  );
+}
+
 function MonthStep({ draft, change }: StepProps) {
   const thisMonth = new Date().getMonth() + 1;
   return (
@@ -98,9 +106,7 @@ function MonthStep({ draft, change }: StepProps) {
         </div>
         <Choice name="month" title="ยังไม่รู้เดือน" checked={draft.month === UNKNOWN} onPick={() => change({ month: UNKNOWN })} />
       </fieldset>
-      <label className={s.field}>ชื่อแปลง (ไม่ใส่ก็ได้)
-        <input maxLength={40} autoComplete="off" value={draft.nameText} onChange={(e) => change({ nameText: e.target.value })} />
-        <span className={s.hint}>เช่น แปลงหลังบ้าน ใช้ชื่อแปลงแทนชื่อคน</span></label>
+      <NameField draft={draft} change={change} />
     </>
   );
 }
@@ -127,7 +133,8 @@ export function PlotForm() {
   const [error, setError] = useState<string | null>(null);
 
   const cropParam = params.get("crop") ?? "";
-  const cropId = guideByCropId(cropParam) ? cropParam : guides[0]!.cropId;
+  const cropId = cropById(cropParam)?.id ?? null; // null = ยังไม่ได้เลือกพืช
+  const from = readFrom(params.get("from"));
   const stepParam = params.get("step") ?? "soil";
   const step = (stepParam in TITLES ? stepParam : "soil") as PlotStep | "soil-test";
   const index = PLOT_STEPS.indexOf(step as PlotStep);
@@ -135,7 +142,7 @@ export function PlotForm() {
   if (!isNew && !previous) return <Navigate to="/" replace />;
   // เปิดข้ามขั้นมาโดยยังไม่ได้ตอบข้อก่อนหน้า ให้กลับไปข้อแรกที่ยังไม่ได้ตอบ
   const firstMissing = isNew ? PLOT_STEPS.slice(0, Math.max(index, 0)).find((item) => stepError(draft, item)) : undefined;
-  if (firstMissing) return <Navigate to={newPlotLink(cropId).replace("step=soil", `step=${firstMissing}`)} replace />;
+  if (firstMissing) return <Navigate to={newPlotLink(cropId, firstMissing)} replace />;
 
   const change = (part: Partial<PlotDraft>) => {
     const next = { ...draft, ...part };
@@ -145,7 +152,7 @@ export function PlotForm() {
   };
   const goTo = (next: PlotStep | "soil-test") => {
     setError(null);
-    navigate(isNew ? newPlotLink(cropId).replace("step=soil", `step=${next}`) : editPlotLink(plotId, cropId, next as PlotStep), { state: { plot: previous } });
+    navigate(isNew ? newPlotLink(cropId, next) : editPlotLink(plotId, cropId, next, from), { state: { plot: previous } });
   };
 
   const finish = () => {
@@ -155,7 +162,7 @@ export function PlotForm() {
     const savedId = isNew || plotId === UNSAVED ? saveRound(null, round) : correctLatestRound(plotId, round) ? plotId : null;
     if (isNew) removeStorage(DRAFT_KEY);
     // เครื่องเก็บข้อมูลไม่ได้ ก็ยังดูแผนได้ แค่หายเมื่อปิดหน้า
-    navigate(planLink(cropId, savedId ?? UNSAVED), { replace: true, state: savedId ? null : { plot } });
+    navigate(afterEditLink(savedId ?? UNSAVED, cropId, from), { replace: true, state: savedId ? null : { plot } });
   };
 
   const submit = (event: FormEvent) => {
@@ -169,7 +176,7 @@ export function PlotForm() {
 
   if (step === "soil-test") {
     return (
-      <Page title={TITLES["soil-test"]} back={`/plot/${plotId}?crop=${cropId}&step=soil`} backState={{ plot: previous }}>
+      <Page title={TITLES["soil-test"]} back={isNew ? newPlotLink(cropId) : editPlotLink(plotId, cropId, "soil", from)} backState={{ plot: previous }}>
         <SoilTest draft={draft} change={change} onDone={() => {
           const agreed = agreedTexture(soilTestResults(draft));
           if (agreed) change({ texture: agreed });
@@ -179,7 +186,7 @@ export function PlotForm() {
     );
   }
 
-  const back = !isNew ? planLink(cropId, plotId) : index > 0 ? newPlotLink(cropId).replace("step=soil", `step=${PLOT_STEPS[index - 1]}`) : "/";
+  const back = !isNew ? afterEditLink(plotId, cropId, from) : index > 0 ? newPlotLink(cropId, PLOT_STEPS[index - 1]) : "/";
   const props = { draft, change };
   const isLast = !isNew || index === PLOT_STEPS.length - 1;
   return (
@@ -196,8 +203,9 @@ export function PlotForm() {
         {step === "water" && <WaterStep {...props} />}
         {step === "month" && <MonthStep {...props} />}
         {step === "light" && <LightStep {...props} />}
+        {step === "name" && <NameField {...props} />}
         <div role="alert">{error && <Notice kind="warn">{error}</Notice>}</div>
-        <button type="submit" className={button.primary}>{!isNew ? "บันทึกคำตอบ" : isLast ? "ดูแผนปลูก" : "ถัดไป"}</button>
+        <button type="submit" className={button.primary}>{!isNew ? "บันทึกคำตอบ" : isLast ? (cropId ? "ดูแผนปลูก" : "ดูพืชที่เหมาะ") : "ถัดไป"}</button>
       </form>
     </Page>
   );
