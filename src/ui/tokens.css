@@ -1,0 +1,77 @@
+/* สี ขนาด และฟอนต์ของทั้งแอป ยกมาจากแอปรุ่นเดิม ("เสื้อม่อฮ่อมกับชั้นดิน") แก้ที่นี่ที่เดียว */
+
+/* ฟอนต์มีหัว Sarabun (task 20 ช่วงที่ 3) เก็บไฟล์ไว้ใน src/ui/fonts/ จึงใช้ออฟไลน์ได้
+   ใบอนุญาต SIL Open Font License 1.1 ดู src/ui/fonts/OFL.txt
+   font-display: swap = ระหว่างรอโหลดฟอนต์ ให้แสดงฟอนต์ของเครื่องไปก่อน ตัวหนังสือไม่หายไปจากจอ */
+@font-face {
+  font-family: "Sarabun";
+  src: url("./fonts/Sarabun-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sarabun";
+  src: url("./fonts/Sarabun-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* สี */
+  --color-bg: #F3F6EC;        /* น้ำนาข้าว: พื้นหน้า */
+  --color-surface: #FFFFFF;   /* ขาว: การ์ด */
+  --color-ink: #22261E;       /* ดินดำ: ตัวอักษร */
+  --color-ink-soft: #4A5043;  /* ดินดำจาง: ข้อความรอง */
+  --color-line: #6B7263;      /* เส้นขอบการ์ดและช่องกรอก */
+  --color-primary: #1F3864;   /* ม่อฮ่อม: ปุ่มหลัก ลิงก์ */
+  --color-primary-dark: #142647;
+  --color-primary-tint: #E3E8F3;
+  --color-ok: #2A6134;        /* ใบข้าว: สำเร็จ */
+  --color-ok-tint: #E2EFDF;
+  --color-warn: #8C3A1E;      /* ดินแดง: เตือนและผิดพลาด */
+  --color-warn-tint: #F8E6DD;
+  --color-accent: #F2B233;    /* ขมิ้น: ดาวและวงโฟกัส ห้ามใช้เป็นตัวอักษร */
+
+  /* สีชั้นดิน: ใช้เฉพาะแถบชั้นดิน */
+  --soil-1: #2F4A2A;
+  --soil-2: #5C4326;
+  --soil-3: #8C3A1E;
+  --soil-4: #C98A4B;
+
+  /* ขนาดตัวอักษร (1rem = 18px ที่ระดับปกติ) */
+  --text-body: 1rem;
+  --text-h2: 1.34rem;         /* 24px */
+  --text-h1: 1.67rem;         /* 30px */
+
+  /* ระยะห่าง */
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+
+  /* ขนาดชิ้นส่วน */
+  --button-height: 60px;
+  --picture-size: 96px;
+  --border-thick: 3px;
+  --radius: 10px;
+  --page-width: 34rem;
+}
+
+html { font-size: 112.5%; }              /* ปกติ 18px */
+html.text-large { font-size: 131.25%; }  /* ใหญ่ 21px */
+html.text-xlarge { font-size: 150%; }    /* ใหญ่มาก 24px */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: "Sarabun", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
