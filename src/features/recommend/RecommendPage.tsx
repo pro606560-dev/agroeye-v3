@@ -43,6 +43,7 @@ export function RecommendPage() {
                   <strong>{crop.nameTh}</strong>
                   {guideByCropId(crop.id) && <span className={s.guide}>มีคู่มือ</span>}
                   <span className={s.detail}>{plan.detail}</span>
+                  {plan.gaps.filter((gap) => gap.key === "plantingMonths").map((gap) => <span key={gap.key} className={s.detail}>{gap.text}</span>)}
                 </Link>
               </li>
             ))}

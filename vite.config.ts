@@ -25,6 +25,8 @@ export default defineConfig({
       workbox: {
         // ห้ามขึ้นต้นด้วย agroeye- เพราะ service worker ของแอปเดิมลบทุกแคชที่ขึ้นต้นแบบนั้น
         cacheId: "ae3",
+        // ติดตั้งครั้งแรกแล้วคุมหน้าที่เปิดอยู่ทันที เน็ตหลุดตอนนั้นรูปก็ยังขึ้น ส่วนรุ่นใหม่ยังรอผู้ใช้กดแถบ (ไม่ใช้ skipWaiting)
+        clientsClaim: true,
         globPatterns: ["**/*.{js,css,html,ttf,svg,png}"],
       },
     }),

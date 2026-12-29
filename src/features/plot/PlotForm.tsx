@@ -1,8 +1,9 @@
 // กรอกแปลง หน้าละ 1 คำถาม ใช้ทั้งเพิ่มแปลงใหม่ (4 คำถาม) และแก้คำตอบทีละข้อ
 // ขั้นอยู่ใน URL (?step=) ปุ่มย้อนกลับของโทรศัพท์จึงถอยทีละคำถาม
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { climate, cropById, crops } from "../../data/index.ts";
+import { LAB_HINT } from "../../domain/crop-logic.ts";
 import { PH_NORMAL_MAX, PH_NORMAL_MIN, PH_SLIDER_MAX, PH_SLIDER_MIN } from "../../domain/config.ts";
 import { PLOT_STEPS, type PlotDraft, type PlotStep, UNKNOWN, buildPlot, createDraft, draftFromPlot, phError, phWord, stepError } from "../../domain/plot-draft.ts";
 import { MONTH_NAMES, TEXTURE_NAMES } from "../../domain/reasons.ts";
@@ -19,6 +20,7 @@ import { Choice } from "./Choice.tsx";
 import { SoilTest } from "./SoilTest.tsx";
 import s from "./plot.module.css";
 
+const HISTORY_WAIT_MS = 1000;
 const DRAFT_KEY = "draft"; // คำตอบที่กรอกค้างไว้ เผื่อปิดแอปกลางทาง
 
 const TITLES: Record<PlotStep | "soil-test", string> = {
@@ -67,6 +69,7 @@ function PhStep({ draft, change }: StepProps) {
       <div className={s.scale} aria-hidden="true"><span>เปรี้ยว</span><span>ด่าง</span></div>
       <p>ปกติคือ {PH_NORMAL_MIN}–{PH_NORMAL_MAX}</p>
       <Choice name="ph" title="ไม่ทราบ ยังไม่ได้วัด" checked={draft.phUnknown} onPick={() => change({ phText: "", phUnknown: true })} />
+      <div role="status">{draft.phUnknown && <p>{LAB_HINT}</p>}</div>
     </>
   );
 }
@@ -126,7 +129,11 @@ export function PlotForm() {
   const { plotId = NEW_PLOT } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const unsavedPlot = (useLocation().state as { plot?: Plot } | null)?.plot ?? null;
+  const location = useLocation();
+  const state = location.state as { plot?: Plot; depth?: number } | null;
+  const unsavedPlot = state?.plot ?? null;
+  const depth = state?.depth ?? 0; // หน้านี้อยู่ห่างจากหน้าแรกของฟอร์มกี่ครั้งย้อนกลับ
+  const finished = useRef(false);
   const isNew = plotId === NEW_PLOT;
   const [previous] = useState<Plot | null>(() => (isNew ? null : plotId === UNSAVED ? unsavedPlot : findSavedPlot(plotId)?.plot ?? null));
   const [draft, setDraft] = useState<PlotDraft>(() => (previous ? draftFromPlot(previous) : { ...createDraft(), ...readStorage<Partial<PlotDraft>>(DRAFT_KEY, {}) }));
@@ -139,10 +146,13 @@ export function PlotForm() {
   const step = (stepParam in TITLES ? stepParam : "soil") as PlotStep | "soil-test";
   const index = PLOT_STEPS.indexOf(step as PlotStep);
 
+  const leftStep = useRef<string | null>(null);
+  useEffect(() => { leftStep.current = null; }, [step]);
+
   if (!isNew && !previous) return <Navigate to="/" replace />;
   // เปิดข้ามขั้นมาโดยยังไม่ได้ตอบข้อก่อนหน้า ให้กลับไปข้อแรกที่ยังไม่ได้ตอบ
   const firstMissing = isNew ? PLOT_STEPS.slice(0, Math.max(index, 0)).find((item) => stepError(draft, item)) : undefined;
-  if (firstMissing) return <Navigate to={newPlotLink(cropId, firstMissing)} replace />;
+  if (firstMissing) return <Navigate to={newPlotLink(cropId, firstMissing)} replace state={state} />;
 
   const change = (part: Partial<PlotDraft>) => {
     const next = { ...draft, ...part };
@@ -150,19 +160,40 @@ export function PlotForm() {
     setError(null);
     if (isNew) writeStorage(DRAFT_KEY, next);
   };
+  const nextState = { plot: previous, depth: depth + 1 };
   const goTo = (next: PlotStep | "soil-test") => {
+    if (leftStep.current === step) return; // แตะซ้ำก่อนหน้าใหม่ขึ้น ต้องไม่นับเป็นสองขั้น
+    leftStep.current = step;
     setError(null);
-    navigate(isNew ? newPlotLink(cropId, next) : editPlotLink(plotId, cropId, next, from), { state: { plot: previous } });
+    navigate(isNew ? newPlotLink(cropId, next) : editPlotLink(plotId, cropId, next, from), { state: nextState });
   };
 
   const finish = () => {
+    if (finished.current) return; // แตะซ้ำระหว่างย้อนประวัติ ต้องไม่บันทึกสองแปลง
+    finished.current = true;
     const plot = buildPlot(draft, previous);
     const recommended = splitRecommendations(rankCrops(plot, crops, climate)).recommended;
     const round = makeRound(plot, draft, recommended, true);
     const savedId = isNew || plotId === UNSAVED ? saveRound(null, round) : correctLatestRound(plotId, round) ? plotId : null;
     if (isNew) removeStorage(DRAFT_KEY);
     // เครื่องเก็บข้อมูลไม่ได้ ก็ยังดูแผนได้ แค่หายเมื่อปิดหน้า
-    navigate(afterEditLink(savedId ?? UNSAVED, cropId, from), { replace: true, state: savedId ? null : { plot } });
+    const leave = () => {
+      // ไม่มีหน้าก่อนฟอร์ม (เปิดลิงก์ตรง) ให้หน้าแรกอยู่ข้างหลังแทน กดย้อนกลับจึงไม่ออกจากแอป
+      const opened = (window.history.state as { idx?: number } | null)?.idx === 0;
+      if (opened) navigate("/", { replace: true });
+      navigate(afterEditLink(savedId ?? UNSAVED, cropId, from), { replace: !opened, state: savedId ? null : { plot } });
+    };
+    // ถอยไปหน้าแรกของฟอร์มก่อน แล้วแทนที่ด้วยผลลัพธ์ กดย้อนกลับครั้งเดียวจึงถึงหน้าก่อนเริ่มฟอร์ม
+    if (depth === 0) return leave();
+    const go = () => {
+      window.removeEventListener("popstate", go);
+      window.clearTimeout(timer);
+      leave();
+    };
+    // เบราว์เซอร์เก็บประวัติราว 50 หน้า ถ้าถอยไม่ถึงจะไม่มี popstate ให้ไปหน้าผลเลย
+    const timer = window.setTimeout(go, HISTORY_WAIT_MS);
+    window.addEventListener("popstate", go);
+    navigate(-depth);
   };
 
   const submit = (event: FormEvent) => {
@@ -176,7 +207,7 @@ export function PlotForm() {
 
   if (step === "soil-test") {
     return (
-      <Page title={TITLES["soil-test"]} back={isNew ? newPlotLink(cropId) : editPlotLink(plotId, cropId, "soil", from)} backState={{ plot: previous }}>
+      <Page title={TITLES["soil-test"]} back={isNew ? newPlotLink(cropId) : editPlotLink(plotId, cropId, "soil", from)} backState={nextState}>
         <SoilTest draft={draft} change={change} onDone={() => {
           const agreed = agreedTexture(soilTestResults(draft));
           if (agreed) change({ texture: agreed });
@@ -190,7 +221,7 @@ export function PlotForm() {
   const props = { draft, change };
   const isLast = !isNew || index === PLOT_STEPS.length - 1;
   return (
-    <Page key={step} title={TITLES[step]} back={back} backState={{ plot: previous }}>
+    <Page key={step} title={TITLES[step]} back={back} backState={nextState}>
       {isNew && index >= 0 && (
         <div className={s.progress}>
           <span>ข้อ {index + 1} จาก {PLOT_STEPS.length}</span>

@@ -4,10 +4,15 @@ import s from "./parts.module.css";
 
 export function UpdateBar() {
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW();
+  const update = () => {
+    // หน้าที่เปิดครั้งแรกสุด workbox ไม่โหลดใหม่ให้ จึงโหลดเองเมื่อรุ่นใหม่เริ่มทำงาน
+    navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
+    void updateServiceWorker(true);
+  };
   return (
     <div role="status">
       {needRefresh && (
-        <button type="button" className={s.update} onClick={() => void updateServiceWorker(true)}>
+        <button type="button" className={s.update} onClick={update}>
           <strong>มีรุ่นใหม่ แตะเพื่ออัปเดต</strong> แปลงที่บันทึกไว้ยังอยู่ครบ
         </button>
       )}

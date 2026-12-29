@@ -21,6 +21,8 @@ export interface Plan {
   verdict: Verdict;
   headline: string;
   detail: string;
+  /** สิ่งที่แอปยังไม่รู้ แสดงใต้ detail เฉพาะเมื่อสถานะเป็น ready */
+  gaps: { key: FactorKey; text: string }[];
   /** ผลเทียบทุกข้อ ไม่รวมเดือนปลูกถ้าแหล่งข้อมูลไม่ตรงกัน เพราะแสดงแยกแล้ว */
   rows: FactorRow[];
   fixGroups: FixGroup[];
@@ -65,6 +67,15 @@ export function verdictDetail(verdict: Verdict, crop: Crop, careCount: number): 
   return unknown + (careCount > 0 ? `ไม่มีข้อที่ห้ามปลูก แต่มี ${careCount} ข้อที่ควรดูแลเพิ่ม` : "ไม่มีข้อที่ต้องแก้จากข้อมูลที่มี") + disputed;
 }
 
+function planGaps(verdict: Verdict, crop: Crop): Plan["gaps"] {
+  if (verdict.status !== "ready") return [];
+  const gaps: Plan["gaps"] = [];
+  if (verdict.noSource.includes("plantingMonths")) gaps.push({ key: "plantingMonths", text: `แอปยังไม่มีข้อมูลเดือนปลูกของ${crop.nameTh} ถามเกษตรอำเภอแม่ทะก่อน` });
+  // ถ้ายังไม่รู้ข้อหลักด้วย detail พูดถึงแดดไปแล้ว
+  if (verdict.unanswered.includes("light") && !isPartlyKnown(verdict)) gaps.push({ key: "light", text: "ยังไม่รู้เรื่องแดดของแปลงนี้" });
+  return gaps;
+}
+
 export function buildPlan(plot: PlotFactors, crop: Crop, guide: Guide, climate: Climate | null, conflicts: SourceConflict[]): Plan {
   const verdict = judgeCrop(plot, crop, climate, conflicts);
   const compare = guideCompare(plot, crop, climate);
@@ -74,6 +85,7 @@ export function buildPlan(plot: PlotFactors, crop: Crop, guide: Guide, climate: 
     verdict,
     headline: verdictHeadline(verdict),
     detail: verdictDetail(verdict, crop, fixGroups.length),
+    gaps: planGaps(verdict, crop),
     rows: compare.rows.filter(keep),
     fixGroups,
   };
@@ -81,15 +93,16 @@ export function buildPlan(plot: PlotFactors, crop: Crop, guide: Guide, climate: 
 
 // อ่านสรุปด้านบนของหน้า: คำตัดสิน เหตุผล แล้ววิธีแก้ที่แสดงอยู่
 export function planSpeech(plan: Plan, crop: Crop, noFixText: string): string[] {
-  const sentences = [crop.nameTh, plan.headline, plan.detail];
-  if (plan.verdict.disputedMonth) {
-    sentences.push(DISPUTED_TITLE);
-    plan.verdict.disputedMonth.positions.forEach((position, i) => sentences.push(`แหล่งที่ ${i + 1} ${position.text}`));
-  }
+  const sentences = [crop.nameTh, plan.headline, plan.detail, ...plan.gaps.map((gap) => gap.text)];
+  const months = plan.verdict.disputedMonth
+    ? [DISPUTED_TITLE, ...plan.verdict.disputedMonth.positions.map((position, i) => `แหล่งที่ ${i + 1} ${position.text}`)] : [];
+  const fixFirst = plan.verdict.status === "fix"; // ลำดับเดียวกับบนจอ
+  if (!fixFirst) sentences.push(...months);
   plan.fixGroups.slice(0, TOP_FIX_COUNT).forEach((group) => {
     sentences.push(group.label);
     if (group.fixes.length === 0) sentences.push(noFixText);
     group.fixes.forEach((fix) => sentences.push(fix.text));
   });
+  if (fixFirst) sentences.push(...months);
   return sentences.map(toSpokenThai);
 }

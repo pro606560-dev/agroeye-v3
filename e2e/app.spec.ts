@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { type Page, expect, test } from "@playwright/test";
 
 const OLD_PLOTS = readFileSync("tests/fixtures/plots-v1.json", "utf8");
@@ -140,4 +142,216 @@ test("ปิดเน็ตแล้วเปิดใหม่ ใช้ได�
   const caches = await page.evaluate(() => window.caches.keys());
   expect(caches.length).toBeGreaterThan(0);
   expect(caches.filter((name) => !name.startsWith("ae3-"))).toEqual([]);
+});
+
+// ---------- ปัญหาที่เกษตรกรจำลองเจอ ----------
+
+const home = (page: Page) => expect(page.locator("h1")).toHaveText("อยากปลูกอะไร");
+const hasController = (page: Page) => page.evaluate(() => navigator.serviceWorker.controller !== null);
+/** ตัวแปรในหน้า ถ้าหน้าถูกโหลดใหม่ ค่านี้จะหาย */
+const mark = (page: Page) => page.evaluate(() => { (window as { marked?: boolean }).marked = true; });
+const isMarked = (page: Page) => page.evaluate(() => (window as { marked?: boolean }).marked === true);
+
+test("เปิดครั้งแรกแล้วเน็ตหลุด: รูปตัวเลือกยังขึ้น หน้าไม่โหลดใหม่ และคำตอบไม่หาย", async ({ page, context }) => {
+  await page.goto("./");
+  await mark(page);
+  await page.getByRole("link", { name: "มันสำปะหลัง" }).click();
+  await page.getByLabel("ดินร่วน").check();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.configure({ soft: true }).poll(() => hasController(page)).toBe(true);
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel(/ค่า pH จาก/).fill("6");
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await expect(page.locator("form img")).toHaveCount(3);
+  await expect.poll(() => page.locator("form img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  expect(await isMarked(page)).toBe(true);
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByLabel("ดินร่วน")).toBeChecked();
+});
+
+for (const firstVisit of [false, true]) test(`มีรุ่นใหม่: รอผู้ใช้กดแถบก่อน ไม่โหลดใหม่เอง${firstVisit ? " (เปิดครั้งแรกสุด)" : ""}`, async ({ page }) => {
+  const types: Record<string, string> = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", webmanifest: "application/manifest+json" };
+  let release = 1;
+  const server = createServer((request, response) => {
+    const path = new URL(request.url!, "http://localhost").pathname.replace("/agroeye-v3/", "") || "index.html";
+    try {
+      const body = readFileSync(`dist/${path}`);
+      response.writeHead(200, { "content-type": types[path.split(".").pop()!] ?? "application/octet-stream", "cache-control": "no-store" });
+      response.end(path === "sw.js" ? `${body}\n// รุ่น ${release}` : body);
+    } catch { response.writeHead(404).end(); }
+  });
+  await new Promise<void>((done) => server.listen(0, "localhost", done));
+  try {
+    await page.goto(`http://localhost:${(server.address() as AddressInfo).port}/agroeye-v3/`);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    if (!firstVisit) await page.reload();
+    await expect.poll(() => hasController(page)).toBe(true);
+    await mark(page);
+    release = 2;
+    await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
+    const bar = page.getByRole("button", { name: /มีรุ่นใหม่/ });
+    await expect(bar).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).waiting !== null)).toBe(true);
+    expect(await isMarked(page)).toBe(true);
+    await bar.click();
+    await expect.poll(() => isMarked(page).catch(() => true)).toBe(false);
+    await expect(bar).toHaveCount(0);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
+test("ย้อนกลับจากแผน: ระหว่างกรอกถอยทีละข้อ บันทึกแล้วกดครั้งเดียวถึงหน้าแรก", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "มันสำปะหลัง" }).click();
+  await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./);
+  for (const title of ["ฝนตกหนักแล้ว น้ำขังนานไหม", "ดินเปรี้ยวแค่ไหน", "ดินในแปลงเป็นแบบไหน"]) {
+    await page.goBack();
+    await expect(page.locator("h1")).toHaveText(title);
+  }
+  await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./);
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.locator("h1")).toHaveText("แผนปลูกมันสำปะหลัง");
+  await page.goBack();
+  await home(page);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ae3.plots")!).length)).toBe(1);
+});
+
+test("ย้อนกลับจากหน้าแนะนำพืช: ผ่านหน้าช่วยดูดิน ปุ่มกลับบนจอ และโหลดใหม่กลางฟอร์ม", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "ยังไม่รู้จะปลูกอะไร" }).click();
+  await page.getByRole("button", { name: /ไม่แน่ใจ/ }).click();
+  await page.locator("label", { hasText: "แบบอื่น" }).click();
+  await page.getByRole("button", { name: "ดูว่าเป็นดินอะไร" }).click();
+  await page.getByLabel("ดินร่วน").check();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByRole("link", { name: /กลับ/ }).click();
+  await expect(page.locator("h1")).toHaveText("ดินในแปลงเป็นแบบไหน");
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await expect(page.locator("h1")).toHaveText("ดินเปรี้ยวแค่ไหน");
+  await page.reload();
+  await page.getByLabel(/ค่า pH จาก/).fill("6");
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("น้ำไม่ขัง").check();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByRole("radio", { name: /^พ.ค./ }).check({ force: true });
+  await page.getByRole("button", { name: "ดูพืชที่เหมาะ" }).click();
+  await expect(page.locator("h1")).toHaveText("พืชที่เหมาะกับแปลง");
+  await page.goBack();
+  await home(page);
+});
+
+test("ย้อนกลับเมื่อเครื่องเก็บข้อมูลไม่ได้: แผนยังมีข้อมูลแปลง และกดครั้งเดียวถึงหน้าแรก", async ({ page }) => {
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error("เต็ม"); }; });
+  await page.goto("./");
+  await page.getByRole("link", { name: "มันสำปะหลัง" }).click();
+  await answer(page, "ดินร่วน", "6.2", "น้ำไม่ขัง", /^พ.ค./);
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.getByText("ยังไม่ได้บันทึกแปลงนี้")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^pH 6.2/ })).toBeVisible();
+  await page.goBack();
+  await home(page);
+});
+
+test("เปิดลิงก์ฟอร์มตรง ๆ: บันทึกแล้วได้แผน และย้อนกลับยังอยู่ในแอป", async ({ page }) => {
+  await page.goto("./#/plot/new?crop=cassava&step=soil");
+  await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./);
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.locator("h1")).toHaveText("แผนปลูกมันสำปะหลัง");
+  await page.goBack();
+  await home(page);
+});
+
+test("ถั่วลิสงพร้อมปลูก: แถบบอกว่ายังไม่มีข้อมูลเดือนปลูก และยังไม่รู้เรื่องแดด", async ({ page }) => {
+  const monthGap = "แอปยังไม่มีข้อมูลเดือนปลูกของถั่วลิสง ถามเกษตรอำเภอแม่ทะก่อน";
+  await page.goto("./#/plot/new?step=soil");
+  await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./);
+  await page.getByRole("button", { name: "ดูพืชที่เหมาะ" }).click();
+  const peanut = page.getByRole("link", { name: /^ถั่วลิสง/ });
+  await expect(peanut).toContainText(monthGap);
+  await expect(page.getByText("ยังไม่รู้เรื่องแดด")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^ข้าวโพด/ })).not.toContainText("เดือนปลูกของ");
+  await checkLayout(page);
+  await peanut.click();
+  const bar = page.locator("section", { has: page.getByRole("heading", { name: "พร้อมปลูก", exact: true }) });
+  await expect(bar).toContainText(monthGap);
+  await expect(bar).toContainText("ยังไม่รู้เรื่องแดด");
+  await checkLayout(page);
+});
+
+test("ไม่ทราบ pH: บอกที่ส่งดินตรวจ ทั้งในคำถามและในผลเทียบ", async ({ page }) => {
+  const hint = "ส่งดินตรวจได้ที่สถานีพัฒนาที่ดินลำปาง";
+  await page.goto("./#/plot/new?crop=cassava&step=soil");
+  await page.getByLabel("ดินร่วน").check();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await expect(page.locator("h1")).toHaveText("ดินเปรี้ยวแค่ไหน");
+  await expect(page.getByText(hint)).toHaveCount(0);
+  await page.getByLabel(/ไม่ทราบ/).check();
+  await expect(page.getByText(hint)).toBeVisible();
+  await checkLayout(page);
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("น้ำไม่ขัง").check();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByRole("radio", { name: /^พ.ค./ }).check({ force: true });
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  const row = page.getByRole("tabpanel").getByRole("listitem").filter({ hasText: hint });
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("pH");
+  await page.getByRole("link", { name: /^pH/ }).click();
+  await page.getByLabel(/ค่า pH จาก/).fill("6");
+  await page.getByRole("button", { name: "บันทึกคำตอบ" }).click();
+  await expect(page.locator("h1")).toHaveText("แผนปลูกมันสำปะหลัง");
+  await expect(page.getByText(hint)).toHaveCount(0);
+});
+
+test("ต้องแก้ก่อน: วิธีแก้อยู่ก่อนเรื่องเดือน และผลเทียบไม่บอกว่าปลูกไม่ได้", async ({ page }) => {
+  await page.goto("./#/plot/new?crop=cassava&step=soil");
+  await answer(page, "ดินร่วน", "6", "น้ำขังนาน", /^เม.ย./);
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.getByRole("heading", { name: "ต้องแก้ก่อน" })).toBeVisible();
+  const headings = (await page.locator("main h2, main h3").allTextContents());
+  const conflict = headings.indexOf("แหล่งข้อมูลแนะนำเดือนปลูกไม่ตรงกัน");
+  expect(conflict).toBeGreaterThan(-1);
+  expect.soft(headings.indexOf("แก้อย่างไร")).toBeLessThan(conflict);
+  await expect.soft(page.getByRole("tabpanel")).not.toContainText("ปลูกไม่ได้");
+  await expect.soft(page.getByRole("tabpanel")).toContainText("ต้องแก้ก่อน");
+  await checkLayout(page);
+});
+
+test("แปลงพร้อมแต่แหล่งเดือนไม่ตรงกัน: กล่องสองแหล่งยังอยู่ก่อนข้อที่ควรดูแล", async ({ page }) => {
+  await page.goto("./#/plot/new?crop=cassava&step=soil");
+  await answer(page, "ดินเหนียว", "4.5", "น้ำไม่ขัง", /^เม.ย./);
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.getByRole("heading", { name: "แปลงพร้อมแล้ว" })).toBeVisible();
+  const headings = await page.locator("main h2, main h3").allTextContents();
+  expect(headings.indexOf("ข้อที่ควรดูแล")).toBeGreaterThan(headings.indexOf("แหล่งข้อมูลแนะนำเดือนปลูกไม่ตรงกัน"));
+});
+
+test("แตะรัวและเดินหน้าถอยหลังเกิน 50 ครั้ง: ได้แปลงเดียว ไม่ค้าง", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "มันสำปะหลัง" }).click();
+  await page.getByLabel("ดินร่วน").check();
+  // แตะซ้ำในจังหวะเดียวกัน ต้องนับเป็นก้าวเดียว
+  const before = await page.evaluate(() => history.state.idx);
+  await page.getByRole("button", { name: "ถัดไป" }).evaluate((el: HTMLButtonElement) => { el.click(); el.click(); });
+  await expect(page.locator("h1")).toHaveText("ดินเปรี้ยวแค่ไหน");
+  expect(await page.evaluate(() => history.state.idx)).toBe(before + 1);
+  for (let i = 0; i < 30; i++) {
+    await page.getByRole("link", { name: /กลับ/ }).click();
+    await expect(page.locator("h1")).toHaveText("ดินในแปลงเป็นแบบไหน");
+    await page.getByRole("button", { name: "ถัดไป" }).click();
+    await expect(page.locator("h1")).toHaveText("ดินเปรี้ยวแค่ไหน");
+  }
+  await page.getByLabel(/ค่า pH จาก/).fill("6");
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("น้ำไม่ขัง").check();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByRole("radio", { name: /^พ.ค./ }).check({ force: true });
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).evaluate((el: HTMLButtonElement) => { el.click(); el.click(); });
+  await expect(page.locator("h1")).toHaveText("แผนปลูกมันสำปะหลัง");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ae3.plots")!).length)).toBe(1);
 });

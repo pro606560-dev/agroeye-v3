@@ -1,7 +1,7 @@
 // ปุ๋ยตามผลตรวจดินจากห้องแล็บ ตัวเลขทั้งหมดอ่านจากตารางของกรมวิชาการเกษตร
 // รับเฉพาะผลแล็บ ค่า N/P/K จากเซนเซอร์ห้ามใช้คำนวณปุ๋ย
 import { type FormEvent, useState } from "react";
-import { NO_DATA_TEXT, NO_VALUE_TEXT } from "../../domain/crop-logic.ts";
+import { LAB_HINT, NO_DATA_TEXT, NO_VALUE_TEXT } from "../../domain/crop-logic.ts";
 import { LAB_TABLES, NOT_SACK_TEXT, fertilizerUnitText, formatAmount, hasLabValue, parseLabForm, recommendFertilizer } from "../../domain/fertilizer-logic.ts";
 import { fertilizerSpeechSentences, toSpokenThai } from "../../domain/speech-text.ts";
 import type { Guide, Lab, LabKey } from "../../domain/types.ts";
@@ -10,7 +10,6 @@ import { Notice, Source, SourcedList, SpeakButton, button } from "../../ui/parts
 import form from "../plot/plot.module.css";
 import s from "./plan.module.css";
 
-const LAB_HINT = "ส่งดินตรวจได้ที่สถานีพัฒนาที่ดินลำปาง";
 const FIELDS: [LabKey, string][] = [["om", "อินทรียวัตถุ (%)"], ["p", "ฟอสฟอรัส (mg/kg)"], ["k", "โพแทสเซียม (mg/kg)"]];
 const LATE_RAIN_MONTHS = [7, 8]; // ตรงกับข้อความ "ปลายฝน (ก.ค.–ส.ค.)" ในช่องติ๊ก
 

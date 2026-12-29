@@ -1,7 +1,7 @@
 // คำตัดสิน พร้อมปลูก / รอเดือน / ต้องแก้ก่อน / ข้อมูลไม่พอ และการแสดงแหล่งข้อมูลที่ไม่ตรงกัน
 import { expect, test } from "vitest";
-import { climate, conflicts, cropById, crops, guideByCropId, guides, scenarios, sources } from "../src/data/index.ts";
-import { buildPlan } from "../src/domain/plan-logic.ts";
+import { climate, conflicts, cropById, crops, guideByCropId, guideOrEmpty, guides, scenarios, sources } from "../src/data/index.ts";
+import { buildPlan, planSpeech } from "../src/domain/plan-logic.ts";
 import { plotFromScenario, scoreCrop } from "../src/domain/scoring.ts";
 import { groupCrops, judgeCrop } from "../src/domain/verdict.ts";
 
@@ -99,4 +99,28 @@ test("คู่มือทุกพืชสร้างแผนได้ท�
     expect(result.headline + result.detail).not.toMatch(/undefined|null|NaN/);
     expect(result.detail.trim()).not.toBe("");
   }
+});
+
+test("พร้อมปลูกแต่ยังมีเรื่องที่แอปไม่รู้: บอกใน gaps และเสียงอ่าน โดยไม่เปลี่ยนคำตัดสิน", () => {
+  const monthGap = "แอปยังไม่มีข้อมูลเดือนปลูกของถั่วลิสง ถามเกษตรอำเภอแม่ทะก่อน";
+  const lightGap = "ยังไม่รู้เรื่องแดดของแปลงนี้";
+  const planOf = (plot, id) => buildPlan({ ...good, ...plot }, cropById(id), guideOrEmpty(id), climate, conflicts);
+  const texts = (plot, id) => planOf(plot, id).gaps.map((gap) => gap.text);
+  const peanut = planOf({ light: null }, "peanut");
+  expect(peanut.headline).toBe("พร้อมปลูก");
+  expect(peanut.gaps.map((gap) => gap.text)).toEqual([monthGap, lightGap]);
+  const spoken = planSpeech(peanut, cropById("peanut"), "");
+  expect(spoken.slice(3, 5)).toEqual([monthGap, lightGap]);
+  expect(texts({}, "peanut")).toEqual([monthGap]);
+  expect(texts({ light: null }, "maize")).toEqual([lightGap]);
+  expect(texts({}, "maize")).toEqual([]);
+  // detail พูดเรื่องแดดแล้วเมื่อยังไม่รู้ข้อหลัก ไม่ต้องพูดซ้ำ
+  expect(texts({ light: null, ph: null }, "maize")).toEqual([]);
+  // ต้องแก้ก่อน: เสียงอ่านวิธีแก้ก่อนเรื่องเดือน ลำดับเดียวกับบนจอ
+  const wet = planSpeech(planOf({ drainage: "poor", month: 4 }, "cassava"), cropById("cassava"), "");
+  expect(wet.findIndex((text) => text.includes("ร่องระบายน้ำ"))).toBeLessThan(wet.findIndex((text) => text.startsWith("แหล่งที่")));
+  // สถานะอื่นไม่แสดง
+  expect(planOf({ light: null, drainage: "poor" }, "peanut").verdict.status).toBe("fix");
+  expect(texts({ light: null, drainage: "poor" }, "peanut")).toEqual([]);
+  expect(texts({ light: null, month: 1 }, "maize")).toEqual([]);
 });

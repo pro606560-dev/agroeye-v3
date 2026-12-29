@@ -6,6 +6,7 @@ import type { CropResult, Factor, FactorKey, FactorOf, Range, RangePair, Sourced
 
 export const NO_DATA_TEXT = "ยังไม่มีข้อมูล — สอบถามเกษตรอำเภอแม่ทะ";
 export const NO_VALUE_TEXT = "ยังไม่มีข้อมูล";
+export const LAB_HINT = "ส่งดินตรวจได้ที่สถานีพัฒนาที่ดินลำปาง";
 
 // 0.25 เกิดได้จากตัวกรองความหนาวเท่านั้น (0.5 × 0.5)
 export type VerdictWord = "ผ่าน" | "พอได้" | "ไม่ค่อยดี" | "ไม่ผ่าน" | "ยังไม่มีข้อมูล";

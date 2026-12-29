@@ -1,6 +1,6 @@
 import { CLIMATE_NOTE } from "../../data/climate.ts";
 import { conflicts } from "../../data/index.ts";
-import { NO_DATA_TEXT, monthNames, sourcedNote } from "../../domain/crop-logic.ts";
+import { LAB_HINT, NO_DATA_TEXT, monthNames, sourcedNote } from "../../domain/crop-logic.ts";
 import { guideProblemCards, guideStepGroups } from "../../domain/guide-logic.ts";
 import { type Plan, TOP_FIX_COUNT } from "../../domain/plan-logic.ts";
 import { fixSpeechSentences, toSpokenThai } from "../../domain/speech-text.ts";
@@ -12,7 +12,8 @@ import s from "./plan.module.css";
 
 export function SoilTab({ crop, plan }: { crop: Crop; plan: Plan }) {
   const hasMoreFixes = plan.fixGroups.length > TOP_FIX_COUNT;
-  const { score, coverage } = plan.verdict.result;
+  const { score, coverage, factors } = plan.verdict.result;
+  const phUnknown = factors.some((factor) => factor.key === "ph" && factor.plotValue === null);
   return (
     <>
       {/* ถ้าวิธีแก้แสดงครบด้านบนแล้ว ไม่ต้องแสดงซ้ำ */}
@@ -32,12 +33,13 @@ export function SoilTab({ crop, plan }: { crop: Crop; plan: Plan }) {
           <li key={row.key}>
             <div className={s.compareHead}><h3>{row.label}</h3><strong data-verdict={row.verdict}>{row.verdict}</strong></div>
             <p>แปลงนี้: {row.plotText}</p>
+            {row.key === "ph" && phUnknown && <p>{LAB_HINT}</p>}
             <p>พืชต้องการ: {row.needText}</p>
             <Source of={crop[row.key].source} />
           </li>
         ))}
       </ul>
-      {score !== null && <p>คะแนนความเหมาะจากสูตร {score} จาก 100 คิดจากข้อมูล {Math.round(coverage * 100)}% ของทั้งหมด คะแนนรวมไม่ได้ใช้ตัดสินว่าพร้อมปลูก เพราะข้อเดียวที่ไม่ผ่านก็ทำให้ปลูกไม่ได้</p>}
+      {score !== null && <p>คะแนนความเหมาะจากสูตร {score} จาก 100 คิดจากข้อมูล {Math.round(coverage * 100)}% ของทั้งหมด คะแนนรวมไม่ได้ใช้ตัดสินว่าพร้อมปลูก {plan.verdict.status === "fix" ? `เพราะไม่ผ่านแม้ข้อเดียวก็${plan.headline}` : "เพราะข้อเดียวที่ไม่ผ่านก็ทำให้ปลูกไม่ได้"}</p>}
       <p>{CLIMATE_NOTE}</p>
     </>
   );

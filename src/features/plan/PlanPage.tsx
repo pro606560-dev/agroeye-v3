@@ -34,6 +34,22 @@ export function PlanPage() {
   const plan = buildPlan(plot, crop, guide, climate, conflicts);
   const topFixes = plan.fixGroups.slice(0, TOP_FIX_COUNT);
   const hidden = plan.fixGroups.length - topFixes.length;
+  // ต้องแก้ก่อน: วิธีแก้มาก่อนเรื่องเดือนที่แหล่งข้อมูลไม่ตรงกัน
+  const isFix = plan.verdict.status === "fix";
+  const fixes = topFixes.length > 0 && (
+    <section>
+      <h2>{isFix ? "แก้อย่างไร" : "ข้อที่ควรดูแล"}</h2>
+      <ol className={s.fixes}>
+        {topFixes.map((group) => (
+          <li key={group.key}>
+            <h3>{group.label}</h3>
+            {group.fixes.length > 0 ? <SourcedList items={group.fixes} /> : <p>{NO_DATA_TEXT}</p>}
+          </li>
+        ))}
+      </ol>
+      {hidden > 0 && <p>ยังมีอีก {hidden} ข้อในแท็บ “ผลเทียบ”</p>}
+    </section>
+  );
 
   return (
     <Page title={`แผนปลูก${crop.nameTh}`} back={planBackLink(plotKey, from)} backState={{ plot }}
@@ -44,23 +60,12 @@ export function PlanPage() {
       <section className={`${s.verdict} ${TONES[plan.verdict.status]}`}>
         <h2>{plan.headline}</h2>
         <p>{plan.detail}</p>
+        {plan.gaps.map((gap) => <p key={gap.key}>{gap.text}</p>)}
       </section>
+      {isFix && fixes}
       {plan.verdict.disputedMonth && <BothSources conflict={plan.verdict.disputedMonth} />}
 
-      {topFixes.length > 0 && (
-        <section>
-          <h2>{plan.verdict.status === "fix" ? "แก้อย่างไร" : "ข้อที่ควรดูแล"}</h2>
-          <ol className={s.fixes}>
-            {topFixes.map((group) => (
-              <li key={group.key}>
-                <h3>{group.label}</h3>
-                {group.fixes.length > 0 ? <SourcedList items={group.fixes} /> : <p>{NO_DATA_TEXT}</p>}
-              </li>
-            ))}
-          </ol>
-          {hidden > 0 && <p>ยังมีอีก {hidden} ข้อในแท็บ “ผลเทียบ”</p>}
-        </section>
-      )}
+      {!isFix && fixes}
       <SpeakButton label="ฟังสรุป" sentences={() => planSpeech(plan, crop, NO_DATA_TEXT)} />
 
       <section>
