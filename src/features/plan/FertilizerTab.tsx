@@ -23,7 +23,10 @@ export function FertilizerTab({ guide, record, month }: { guide: Guide; record: 
   const [lateRain, setLateRain] = useState(month !== null && LATE_RAIN_MONTHS.includes(month));
   const [error, setError] = useState<{ text: string; field?: LabKey } | null>(null);
   const [status, setStatus] = useState<string | null>(savedLab ? `ใช้ผลตรวจที่บันทึกไว้เมื่อ ${thaiDate(savedLab.savedAt)}` : null);
-  if (!table) return <p>{NO_DATA_TEXT}</p>;
+  const steps = guide.steps.filter((step) => step.stage === "fertilize");
+  const howTo = steps.length > 0 && <section><h2>วิธีใส่ปุ๋ย</h2><SourcedList items={steps} ordered={steps.length > 1} /></section>;
+  // ไม่มีตารางตามผลตรวจดิน แต่ยังมีคำแนะนำทั่วไปที่มีแหล่ง (แตงโม)
+  if (!table) return howTo ? <><p>พืชนี้ยังไม่มีตารางปุ๋ยตามผลตรวจดิน ใช้คำแนะนำทั่วไปด้านล่าง</p>{howTo}</> : <p>{NO_DATA_TEXT}</p>;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -48,7 +51,6 @@ export function FertilizerTab({ guide, record, month }: { guide: Guide; record: 
 
   const hasLateRain = typeof table.lateRainNFactor === "number";
   const result = lab && recommendFertilizer(guide, lab, { lateRainOrIrrigated: hasLateRain && lateRain });
-  const steps = guide.steps.filter((step) => step.stage === "fertilize");
   return (
     <>
       <h2>ปุ๋ยตามผลตรวจดิน</h2>
@@ -99,7 +101,7 @@ export function FertilizerTab({ guide, record, month }: { guide: Guide; record: 
           {result.notes.length > 0 && <><h3>ข้อควรรู้</h3><SourcedList items={result.notes.map((text) => ({ text, source: table.source }))} /></>}
         </section>
       )}
-      {steps.length > 0 && <section><h2>วิธีใส่ปุ๋ย</h2><SourcedList items={steps} ordered={steps.length > 1} /></section>}
+      {howTo}
     </>
   );
 }

@@ -2,10 +2,14 @@
 // ห้ามแก้ tests/expected.json ถ้าผลไม่ตรงให้แก้โค้ด
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
-import { cropById, crops, guideByCropId, guides, scenarios } from "../src/data/index.ts";
+import { scenarios } from "../src/data/index.ts";
 import { recommendFertilizer } from "../src/domain/fertilizer-logic.ts";
 import { plotFromScenario, rankCrops, scoreCrop } from "../src/domain/scoring.ts";
 import expected from "./expected.json";
+import { goldenCrops as crops, goldenGuides as guides } from "./golden/data.js";
+
+const cropById = (id) => crops.find((crop) => crop.id === id) ?? null;
+const guideByCropId = (id) => guides.find((guide) => guide.cropId === id) ?? null;
 
 const { month, climate } = expected.settings;
 const plotOf = (id) => plotFromScenario(scenarios.find((s) => s.id === id), month);

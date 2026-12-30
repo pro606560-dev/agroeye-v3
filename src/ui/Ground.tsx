@@ -22,6 +22,32 @@ export function CropDrawing({ cropId, root = "#F3E7CF" }: { cropId: string; root
       <path d="M0 3 l-14 15 M0 3 l-6 20 M0 3 l6 20 M0 3 l14 15" stroke={root} strokeWidth="2.5" />
     </g>
   );
+  if (cropId === "peanut") return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M0 3 V-34 M0 -4 L-17 -22 M0 -4 L17 -22" stroke="#A9CB72" strokeWidth="4" />
+      <g fill="#8DBB62">{[[-24, -26], [-13, -33], [24, -26], [13, -33], [-8, -44], [8, -44]].map(([x, y]) => <ellipse key={`${x}${y}`} cx={x} cy={y} rx="8" ry="6" />)}</g>
+      <path d="M0 3 V26 M-3 0 L-18 16 M3 0 L18 16" stroke={root} strokeWidth="2.5" />
+      <g fill="#E2B878">{[[-19, 20], [19, 20], [0, 30]].map(([x, y]) => <path key={x} d={`M${x! - 5} ${y! - 4} a5.5 5.5 0 0 1 10 0 q-2 4 0 8 a5.5 5.5 0 0 1 -10 0 q2 -4 0 -8 Z`} />)}</g>
+    </g>
+  );
+  if (cropId === "mango") return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M0 3 V-30" stroke="#B98A5A" strokeWidth="7" />
+      <ellipse cx="0" cy="-46" rx="31" ry="24" fill="#6E9F4E" />
+      <path d="M-18 -44 v8 M2 -40 v8 M19 -46 v8" stroke="#A9CB72" strokeWidth="2" />
+      <g fill="#F2B233">{[[-18, -30], [2, -26], [19, -32]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="5" ry="7.5" />)}</g>
+      <path d="M0 3 C-4 14 -16 16 -25 26 M0 3 V32 M0 3 C4 14 16 16 25 26" stroke={root} strokeWidth="3.5" />
+    </g>
+  );
+  if (cropId === "watermelon") return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M-20 2 C-26 -22 -10 -34 4 -32 S24 -40 30 -34" stroke="#A9CB72" strokeWidth="4" />
+      <path d="M-22 -18 l-12 -3 M-14 -30 l-8 -12 M6 -32 l2 -14" stroke="#8DBB62" strokeWidth="8" />
+      <ellipse cx="12" cy="-11" rx="20" ry="14" fill="#6E9F4E" />
+      <path d="M2 -22 q-6 11 0 22 M12 -24 v26 M22 -22 q6 11 0 22" stroke="#2F4A2A" strokeWidth="3" />
+      <path d="M-20 3 l-13 14 M-20 3 l-2 20 M-20 3 l12 16" stroke={root} strokeWidth="3" />
+    </g>
+  );
   if (cropId !== "longan") return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path d="M0 3 V-40" stroke="#A9CB72" strokeWidth="5" />

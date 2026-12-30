@@ -21,10 +21,10 @@ test("แปลงน้ำขัง (ac): มันสำปะหลังแ�
   }
 });
 
-test("แปลงน้ำขัง (ac): อ้อยอยู่กลุ่มข้อมูลไม่พอ และไม่มีพืชที่ไม่ชอบน้ำขังในกลุ่มพร้อมปลูก", () => {
+test("แปลงน้ำขัง (ac): อ้อยอยู่กลุ่มต้องแก้ก่อน และไม่มีพืชที่ไม่ชอบน้ำขังในกลุ่มพร้อมปลูก", () => {
   const groups = groupCrops(waterlogged, crops, climate, conflicts);
   const idsOf = (status) => groups.find((group) => group.status === status)?.items.map((item) => item.crop.id) ?? [];
-  expect(idsOf("incomplete")).toContain("sugarcane");
+  expect(idsOf("fix")).toContain("sugarcane");
   expect(idsOf("ready").map((id) => cropById(id).drainage.value)).not.toContain("good");
   expect(groups.flatMap((group) => group.items)).toHaveLength(crops.length);
 });
@@ -79,6 +79,19 @@ test("มันสำปะหลัง มี.ค.–เม.ย.: บอกว�
   expect(judge({ month: 3 }, "maize").disputedMonth).toBeNull();
 });
 
+test("ถั่วลิสง เม.ย.: แหล่งไม่ตรงกัน จึงไม่ตัดสินว่าผิดเดือน ส่วน พ.ค.–ส.ค. พร้อมปลูก", () => {
+  const april = plan({ month: 4 }, "peanut");
+  expect(april.headline).toBe("แปลงพร้อมแล้ว");
+  expect(april.verdict.disputedMonth.positions).toHaveLength(2);
+  for (const month of [5, 6, 7, 8]) expect(plan({ month }, "peanut").headline).toBe("พร้อมปลูก");
+  expect(judge({ month: 1 }, "peanut").waitUntil).toBe(5);
+});
+
+test("แตงโมปลูกข้ามปี: ต.ค. รอ พ.ย. และ ม.ค. พร้อมปลูก", () => {
+  expect(judge({ month: 9 }, "watermelon").waitUntil).toBe(11);
+  expect(judge({ month: 1 }, "watermelon").waitUntil).toBeNull();
+});
+
 test("เรื่องแหล่งไม่ตรงกัน ไม่เปลี่ยนคะแนน และข้อมูลตรงกับไฟล์ที่ใช้จริง", () => {
   const plot = { ...good, month: 3 };
   expect(judge({ month: 3 }, "cassava").result).toEqual(scoreCrop(plot, cropById("cassava"), climate));
@@ -102,16 +115,16 @@ test("คู่มือทุกพืชสร้างแผนได้ท�
 });
 
 test("พร้อมปลูกแต่ยังมีเรื่องที่แอปไม่รู้: บอกใน gaps และเสียงอ่าน โดยไม่เปลี่ยนคำตัดสิน", () => {
-  const monthGap = "แอปยังไม่มีข้อมูลเดือนปลูกของถั่วลิสง ถามเกษตรอำเภอแม่ทะก่อน";
+  const monthGap = "แอปยังไม่มีข้อมูลเดือนปลูกของมะขาม ถามเกษตรอำเภอแม่ทะก่อน";
   const lightGap = "ยังไม่รู้เรื่องแดดของแปลงนี้";
   const planOf = (plot, id) => buildPlan({ ...good, ...plot }, cropById(id), guideOrEmpty(id), climate, conflicts);
   const texts = (plot, id) => planOf(plot, id).gaps.map((gap) => gap.text);
-  const peanut = planOf({ light: null }, "peanut");
-  expect(peanut.headline).toBe("พร้อมปลูก");
-  expect(peanut.gaps.map((gap) => gap.text)).toEqual([monthGap, lightGap]);
-  const spoken = planSpeech(peanut, cropById("peanut"), "");
+  const tamarind = planOf({ light: null }, "tamarind");
+  expect(tamarind.headline).toBe("พร้อมปลูก");
+  expect(tamarind.gaps.map((gap) => gap.text)).toEqual([monthGap, lightGap]);
+  const spoken = planSpeech(tamarind, cropById("tamarind"), "");
   expect(spoken.slice(3, 5)).toEqual([monthGap, lightGap]);
-  expect(texts({}, "peanut")).toEqual([monthGap]);
+  expect(texts({}, "tamarind")).toEqual([monthGap]);
   expect(texts({ light: null }, "maize")).toEqual([lightGap]);
   expect(texts({}, "maize")).toEqual([]);
   // detail พูดเรื่องแดดแล้วเมื่อยังไม่รู้ข้อหลัก ไม่ต้องพูดซ้ำ
@@ -120,7 +133,7 @@ test("พร้อมปลูกแต่ยังมีเรื่องท�
   const wet = planSpeech(planOf({ drainage: "poor", month: 4 }, "cassava"), cropById("cassava"), "");
   expect(wet.findIndex((text) => text.includes("ร่องระบายน้ำ"))).toBeLessThan(wet.findIndex((text) => text.startsWith("แหล่งที่")));
   // สถานะอื่นไม่แสดง
-  expect(planOf({ light: null, drainage: "poor" }, "peanut").verdict.status).toBe("fix");
-  expect(texts({ light: null, drainage: "poor" }, "peanut")).toEqual([]);
+  expect(planOf({ light: null, drainage: "poor" }, "tamarind").verdict.status).toBe("fix");
+  expect(texts({ light: null, drainage: "poor" }, "tamarind")).toEqual([]);
   expect(texts({ light: null, month: 1 }, "maize")).toEqual([]);
 });

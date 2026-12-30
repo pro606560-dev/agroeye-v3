@@ -1,7 +1,7 @@
 // แกนใหม่ต้องได้ผลเหมือนแอปรุ่นเดิมทุกค่า (คำตอบเดิมอยู่ใน tests/golden/legacy.json)
 import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
-import { climate, crops, guides, scenarios } from "../src/data/index.ts";
+import { climate, scenarios } from "../src/data/index.ts";
 import surveyPoints from "../src/data/survey-points.json";
 import * as cropLogic from "../src/domain/crop-logic.ts";
 import * as fertilizer from "../src/domain/fertilizer-logic.ts";
@@ -11,6 +11,7 @@ import * as resultLogic from "../src/domain/result-logic.ts";
 import * as scoring from "../src/domain/scoring.ts";
 import * as speech from "../src/domain/speech-text.ts";
 import { buildCases, SECTIONS } from "./golden/cases.js";
+import { goldenCrops as crops, goldenGuides as guides } from "./golden/data.js";
 import golden from "./golden/legacy.json";
 
 const core = { ...cropLogic, ...fertilizer, ...guideLogic, ...reasons, ...resultLogic, ...scoring, ...speech };

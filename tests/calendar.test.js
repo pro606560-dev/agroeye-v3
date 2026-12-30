@@ -33,15 +33,15 @@ test("ปฏิทิน: พืชที่ไม่มีเดือนปล
   assertEqual(actual, expected);
 });
 
-// ค่าที่นับด้วยมือจาก crops.json (5 พ.ย. 2569) ถ้าข้อมูลพืชเปลี่ยน ต้องนับใหม่
+// ค่าที่นับด้วยมือจาก crops.json นับใหม่ 30 ธ.ค. 2569 หลังเติมเดือนปลูกของ อ้อย ยางพารา มะม่วง ถั่วลิสง แตงโม
+// ถ้าข้อมูลพืชเปลี่ยน ต้องนับใหม่
 test("ปฏิทิน: ตัวอย่างนับมือ เม.ย. / พ.ค. / ม.ค. / ธ.ค.", async () => {
   const calendar = cropsByMonth(await loadCrops());
   const ids = (month) => calendar[month - 1].crops.map((crop) => crop.id);
-  assertEqual(ids(4), ["maize", "rice-rd6", "rice-kdml105", "ginger"]);
-  // พ.ค. นับใหม่ 2 ธ.ค. 2569: เพิ่มลำไย เพราะเติมเดือนปลูก พ.ค.–ก.ค. จาก DOA-FRUIT-2566 (ขั้นที่ 6 task 21)
-  assertEqual(ids(5), ["maize", "rice-rd6", "rice-kdml105", "cassava", "longan", "ginger"]);
-  assertEqual(ids(1), []);
-  assertEqual(ids(12), ["cassava"]);
+  assertEqual(ids(4), ["maize", "rice-rd6", "rice-kdml105", "sugarcane", "ginger"]);
+  assertEqual(ids(5), ["maize", "rice-rd6", "rice-kdml105", "cassava", "sugarcane", "longan", "mango", "peanut", "ginger"]);
+  assertEqual(ids(1), ["watermelon"]);
+  assertEqual(ids(12), ["cassava", "watermelon"]);
 });
 
 test("ปฏิทิน: อากาศรายเดือนจาก climate-maetha.json และไม่มีไฟล์ก็ไม่พัง", async () => {

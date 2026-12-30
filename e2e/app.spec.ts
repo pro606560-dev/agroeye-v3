@@ -63,7 +63,7 @@ test("ยังไม่รู้จะปลูกอะไร: กลุ่ม
   await expect(page.locator("h1")).toHaveText("พืชที่เหมาะกับแปลง");
   await expect(page.locator("h2").first()).toHaveText("พร้อมปลูก");
   await checkLayout(page);
-  await page.getByRole("link", { name: /^มะม่วง/ }).click();
+  await page.getByRole("link", { name: /^อ้อย/ }).click();
   await expect(page.getByText("พืชนี้ยังไม่มีคู่มือเต็ม")).toBeVisible();
   await checkLayout(page);
   for (const tab of ["ปุ๋ย", "ขั้นตอน", "ปัญหา"]) { await page.getByRole("tab", { name: tab }).click(); await checkLayout(page); }
@@ -276,21 +276,50 @@ test("เปิดลิงก์ฟอร์มตรง ๆ: บันทึ�
   await home(page);
 });
 
-test("ถั่วลิสงพร้อมปลูก: แถบบอกว่ายังไม่มีข้อมูลเดือนปลูก และยังไม่รู้เรื่องแดด", async ({ page }) => {
-  const monthGap = "แอปยังไม่มีข้อมูลเดือนปลูกของถั่วลิสง ถามเกษตรอำเภอแม่ทะก่อน";
+test("มะขามพร้อมปลูก: แถบบอกว่ายังไม่มีข้อมูลเดือนปลูก และยังไม่รู้เรื่องแดด", async ({ page }) => {
+  const monthGap = "แอปยังไม่มีข้อมูลเดือนปลูกของมะขาม ถามเกษตรอำเภอแม่ทะก่อน";
   await page.goto("./#/plot/new?step=soil");
   await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./, "ไม่ทราบ");
   await page.getByRole("button", { name: "ดูพืชที่เหมาะ" }).click();
-  const peanut = page.getByRole("link", { name: /^ถั่วลิสง/ });
-  await expect(peanut).toContainText(monthGap);
+  const tamarind = page.getByRole("link", { name: /^มะขาม/ });
+  await expect(tamarind).toContainText(monthGap);
   await expect(page.getByText("ยังไม่รู้เรื่องแดด")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /^ข้าวโพด/ })).not.toContainText("เดือนปลูกของ");
   await checkLayout(page);
-  await peanut.click();
+  await tamarind.click();
   const bar = page.locator("section", { has: page.getByRole("heading", { name: "พร้อมปลูก", exact: true }) });
   await expect(bar).toContainText(monthGap);
   await expect(bar).toContainText("ยังไม่รู้เรื่องแดด");
   await checkLayout(page);
+});
+
+test("คู่มือใหม่ 3 พืช: เปิดได้ครบทุกแท็บทั้งตัวอักษรปกติและใหญ่มาก และแตงโมบอกว่ายังไม่มีตารางปุ๋ย", async ({ page }) => {
+  for (const name of ["ถั่วลิสง", "มะม่วง", "แตงโม"]) {
+    await page.goto("./#/plot/new?step=soil");
+    await answer(page, "ดินเหนียว", "4.8", "น้ำขังนาน", /^ต.ค./, "ไม่ทราบ");
+    await page.getByRole("button", { name: "ดูพืชที่เหมาะ" }).click();
+    await page.getByRole("link", { name: new RegExp(`^${name}`) }).click();
+    await expect(page.locator("h1")).toHaveText(`แผนปลูก${name}`);
+    await expect(page.getByText("พืชนี้ยังไม่มีคู่มือเต็ม")).toHaveCount(0);
+    for (const tab of ["ปุ๋ย", "ขั้นตอน", "ปัญหา"]) {
+      await page.getByRole("tab", { name: tab }).click();
+      if (tab === "ปุ๋ย") {
+        await expect(page.getByText("ยังไม่มีตารางปุ๋ยตามผลตรวจดิน")).toHaveCount(name === "แตงโม" ? 1 : 0);
+        await expect(page.getByRole("heading", { name: "วิธีใส่ปุ๋ย" })).toBeVisible();
+      }
+      if (tab === "ปัญหา") await page.locator("summary").first().click();
+      await checkLayout(page);
+    }
+  }
+});
+
+test("หน้าแรก: ชื่อพืชทุกแถวอ่านออก พื้นหลังไม่ว่าง และไม่ซ้ำสีกับแถวติดกัน", async ({ page }) => {
+  await page.goto("./");
+  const rows = page.locator("main li a");
+  await expect(rows).toHaveCount(6);
+  const colors = await rows.evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundColor));
+  expect(colors).not.toContain("rgba(0, 0, 0, 0)");
+  colors.slice(1).forEach((color, i) => expect(color).not.toBe(colors[i]));
 });
 
 test("ไม่ทราบ pH: บอกที่ส่งดินตรวจ ทั้งในคำถามและในผลเทียบ", async ({ page }) => {
@@ -375,7 +404,7 @@ test("พืชไม่มีคู่มือ: บอกว่าขาดว
   await page.getByRole("link", { name: "ยังไม่รู้จะปลูกอะไร" }).click();
   await answer(page, "ดินทราย", "6", "น้ำไม่ขัง", /^พ.ค./);
   await page.getByRole("button", { name: "ดูพืชที่เหมาะ" }).click();
-  await page.getByRole("link", { name: /^ถั่วลิสง/ }).click();
+  await page.getByRole("link", { name: /^ข้าวเหนียว กข6/ }).click();
   await expect(page.getByText(/ยังไม่มีวิธีแก้ที่มีแหล่งอ้างอิง/)).toBeVisible();
   await page.getByRole("tab", { name: "ขั้นตอน" }).click();
   await expect(page.getByRole("heading", { name: "ขั้นตอนปลูก" })).toBeVisible();

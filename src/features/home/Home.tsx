@@ -14,6 +14,7 @@ export function Home() {
   return (
     <Page title="อยากปลูกอะไร" nav>
       <p>{latest ? <>จะเทียบกับ <strong>{plotTitle(latest)}</strong></> : `เลือกพืช แล้วบอกสภาพแปลง ${PLOT_STEPS.length} ข้อ แอปจะบอกว่าต้องแก้อะไรก่อนปลูก`}</p>
+      <Link className={button.secondary} to={latest ? recommendLink(latest.id) : newPlotLink(null)}>ยังไม่รู้จะปลูกอะไร</Link>
       <ul className={s.layers}>
         {guides.map((guide) => {
           const crop = cropById(guide.cropId)!;
@@ -27,7 +28,6 @@ export function Home() {
           );
         })}
       </ul>
-      <Link className={button.secondary} to={latest ? recommendLink(latest.id) : newPlotLink(null)}>ยังไม่รู้จะปลูกอะไร</Link>
       {!latest && <ImportLegacy />}
       <TodayWeather />
       <p className={s.latest}>ทุกคำแนะนำมีที่มาให้กดดู ถ้าไม่มีข้อมูล แอปจะบอกว่าไม่มี</p>

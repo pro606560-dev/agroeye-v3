@@ -158,16 +158,18 @@ test("ปุ๋ย เสียง: อ่าน 1,440 กรัมต่อต�
 test("ปุ๋ย: ไม่มีตัวเลขปุ๋ยจากตารางเขียนตายตัวในโค้ด (fertilizer-logic, speech-text)", async () => {
   const guides = await getGuides();
   const amounts = new Set();
-  guides.forEach((guide) => ["om", "p", "k"].forEach((name) => guide.soilTestFertilizer[name].forEach((band) => {
+  guides.filter((guide) => guide.soilTestFertilizer).forEach((guide) => ["om", "p", "k"].forEach((name) => guide.soilTestFertilizer[name].forEach((band) => {
     [band.n, band.p2o5, band.k2o].filter((value) => value !== undefined).forEach((value) => amounts.add(value));
   })));
   // เลขหลักเดียว (2 4 5 8) ปนอยู่ในโค้ดทั่วไปได้ จึงตรวจเฉพาะเลขตั้งแต่ 2 หลักขึ้นไปและทศนิยม
-  const distinctive = [...amounts].filter((value) => value >= 10 || !Number.isInteger(value));
+  // 100 (ฟอสฟอรัสของมะม่วง) ก็ตรวจแบบนี้ไม่ได้ เพราะโค้ดใช้เป็นเพดานเปอร์เซ็นต์และตัวปัดเศษ
+  const distinctive = [...amounts].filter((value) => value !== 100 && (value >= 10 || !Number.isInteger(value)));
   assertTrue(distinctive.length >= 8, "ตัวเลขในตารางน้อยผิดปกติ");
   // speech-text.js ตรวจเฉพาะส่วนเสียงปุ๋ยของ task 25 (คอมเมนต์เดิมของ task 24 มีตัวอย่างสูตรปุ๋ย 15-15-15 ซึ่งไม่ใช่ตัวเลขจากตาราง)
   const speechSource = await fetchText("src/domain/speech-text.ts");
   const sources = {
-    "fertilizer-logic.ts": await fetchText("src/domain/fertilizer-logic.ts"),
+    // 1200 ในข้อความ "เช่น 1200" เป็นตัวอย่างวิธีพิมพ์ ไม่ใช่อัตราปุ๋ย
+    "fertilizer-logic.ts": (await fetchText("src/domain/fertilizer-logic.ts")).replace("เช่น 1200", ""),
     "speech-text.ts (เสียงปุ๋ย)": speechSource.slice(speechSource.indexOf("// ผลปุ๋ย (task 25)")),
   };
   for (const [file, source] of Object.entries(sources)) {
@@ -197,4 +199,18 @@ test("ปุ๋ย ตัวตรวจข้อมูล: lateRainNFactor ต�
     assertEqual(kept[0].soilTestFertilizer, null);
     assertTrue(warnings.length > 0, "ต้องมีคำเตือน");
   }
+});
+
+test("ปุ๋ย ถั่วลิสงและมะม่วง: ค่าที่ตรงขอบบนของช่วงอยู่ในช่วงนั้น ตามตารางต้นฉบับ (8–12 กับ >12)", async () => {
+  const guides = await getGuides();
+  const amounts = (id, lab) => {
+    const { n, p2o5, k2o } = recommendFertilizer(guideByCropId(guides, id), lab, {});
+    return [n, p2o5, k2o];
+  };
+  assertEqual(amounts("peanut", { om: 0.9, p: 7.9, k: 39 }), [0, 9, 6]);
+  assertEqual(amounts("peanut", { om: 1, p: 12, k: 40 }), [0, 6, 3]);
+  assertEqual(amounts("peanut", { om: 2, p: 12.1, k: 41 }), [0, 3, 3]);
+  assertEqual(amounts("mango", { om: 1.4, p: 14, k: 49 }), [1200, 400, 1000]);
+  assertEqual(amounts("mango", { om: 2.5, p: 45, k: 100 }), [600, 200, 500]);
+  assertEqual(amounts("mango", { om: 2.6, p: 46, k: 101 }), [300, 100, 250]);
 });

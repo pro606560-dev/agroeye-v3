@@ -29,12 +29,15 @@
       "light": { "value": "full-sun", "source": "ECOCROP-MAIZE" },
       "plantingMonths": { "months": [4, 5, 6, 7, 8], "note": "รุ่นฤดูฝน: ต้นฝน เม.ย.–มิ.ย. หรือปลายฝน ก.ค.–ส.ค. (แม่โจ้) ไม่รวมรุ่นหลังนา พ.ย.–ธ.ค. เพราะต้องมีแหล่งน้ำ และไร่ข้าวโพดแม่ทะเกือบทั้งหมดอยู่นอกเขตชลประทาน ส่วนใหญ่ปลูกในฤดูฝน (มสธ.)", "source": "MJU-MAIZE, STOU-MAIZE-MAETHA" },
       "cycleDays": { "value": [110, 120], "source": "LDD-MAIZE-REQ" },
-      "care": [],
+      "care": [
+        { "text": "ปลูกในที่ดอนหรือที่ลุ่มที่น้ำไม่ท่วมขัง หน้าดินลึกกว่า 60 ซม.", "source": "DOA-MAIZE-2563" },
+        { "text": "ปลูกแถวห่าง 75 ซม. หลุมห่าง 20 ซม. หยอดหลุมละ 1–2 เมล็ด แล้วถอนให้เหลือหลุมละ 1 ต้น เมื่ออายุประมาณ 14 วันหลังงอก", "source": "DOA-MAIZE-2563" }
+      ],
       "risks": [
         { "risk": "หนอนกระทู้ข้าวโพดลายจุด", "fix": "หมั่นสำรวจไร่ ถ้าพบให้ปรึกษาเกษตรอำเภอ", "source": "DOAE-FAW-NEWS" }
       ],
       "localEvidence": { "text": "พืชที่ปลูกมากที่สุดใน ต.หัวเสือ (15,036 ไร่) เกษตรกรเฉลี่ยขาดทุนเล็กน้อยต่อไร่", "source": "LDD-HUASUEA-2567" },
-      "todo": ["care"]
+      "todo": []
     },
     {
       "id": "rice-rd6",
@@ -46,7 +49,7 @@
       "rainMmYear": { "optimal": null, "tolerable": null, "source": null, "note": "ตารางของกรมพัฒนาที่ดินระบุ 700–800 มม. แต่ไม่ชัดว่าเป็นต่อปีหรือต่อฤดูปลูก จึงยังไม่ใช้" },
       "texture": { "good": ["heavy"], "ok": [], "source": "LDD-RICE-REQ" },
       "drainage": { "value": "poor-ok", "source": "LDD-RICE-REQ" },
-      "light": { "value": null, "source": null },
+      "light": { "value": "full-sun", "source": "ECOCROP-RICE" },
       "plantingMonths": { "months": [4, 5], "note": "เกษตรกรแม่ทะเริ่มปลูกราวเมษายน–พฤษภาคม", "source": "GP-MAETHA-CHECKPOINTS" },
       "cycleDays": { "value": null, "source": "RKB-RD6", "note": "ข้าวไวต่อช่วงแสง ออกดอกตามความยาวกลางวัน อายุจึงนับจากวันที่ ไม่ใช่จำนวนวัน เช่น ตกกล้า 1 ก.ค. อยู่ในนาราว 143 วัน ตกกล้า 1 ส.ค. ราว 112 วัน แต่เก็บเกี่ยวช่วงเดียวกัน" },
       "photoperiodSensitive": true,
@@ -58,7 +61,7 @@
         { "risk": "ดินเปรี้ยวมาก (pH ต่ำกว่า 5)", "fix": "ใส่ปูน pH 4.5–5.0 ใช้ 0.5 ตัน/ไร่, pH 4.0–4.5 ใช้ 1 ตัน/ไร่, ต่ำกว่า 4.0 ใช้ 1.5 ตัน/ไร่", "source": "LDD-ACID-RICE" }
       ],
       "localEvidence": { "text": "ปลูกใน ต.บ้านกิ่ว อ.แม่ทะ", "source": "THEPRAK-2568" },
-      "todo": ["rainMmYear", "light"]
+      "todo": ["rainMmYear"]
     },
     {
       "id": "rice-kdml105",
@@ -70,7 +73,7 @@
       "rainMmYear": { "optimal": null, "tolerable": null, "source": null, "note": "ดูหมายเหตุของข้าวเหนียว กข6" },
       "texture": { "good": ["heavy"], "ok": [], "source": "LDD-RICE-REQ" },
       "drainage": { "value": "poor-ok", "source": "LDD-RICE-REQ" },
-      "light": { "value": null, "source": null },
+      "light": { "value": "full-sun", "source": "ECOCROP-RICE" },
       "plantingMonths": { "months": [4, 5], "note": "เกษตรกรแม่ทะเริ่มปลูกราวเมษายน–พฤษภาคม", "source": "GP-MAETHA-CHECKPOINTS" },
       "cycleDays": { "value": null, "source": "RKB-KDML105", "note": "ข้าวไวต่อช่วงแสง ออกดอกตามความยาวกลางวัน อายุจึงนับจากวันที่ ไม่ใช่จำนวนวัน เช่น ตกกล้า 1 ก.ค. อยู่ในนาราว 143 วัน ตกกล้า 1 ส.ค. ราว 112 วัน แต่เก็บเกี่ยวช่วงเดียวกัน" },
       "photoperiodSensitive": true,
@@ -82,7 +85,7 @@
         { "risk": "ดินเปรี้ยวมาก (pH ต่ำกว่า 5)", "fix": "ใส่ปูนตามระดับความเปรี้ยว 0.5–1.5 ตัน/ไร่", "source": "LDD-ACID-RICE" }
       ],
       "localEvidence": { "text": "ปลูกใน ต.บ้านกิ่ว อ.แม่ทะ", "source": "THEPRAK-2568" },
-      "todo": ["rainMmYear", "light"]
+      "todo": ["rainMmYear"]
     },
     {
       "id": "cassava",
@@ -102,11 +105,11 @@
         { "text": "ไม่ควรเก็บเกี่ยวช่วงฝนตกหนัก เพราะแป้งในหัวจะลดลง", "source": "DOA-CASSAVA-2563" }
       ],
       "risks": [
-        { "risk": "เพลี้ยแป้ง", "fix": null, "source": "DOA-CASSAVA-2563" },
+        { "risk": "เพลี้ยแป้ง", "fix": "ใช้ท่อนพันธุ์ที่สะอาด ถ้าระบาดหนัก ให้ถามเกษตรอำเภอ", "source": "DOA-CASSAVA-2563" },
         { "risk": "ไรแดง", "fix": null, "source": "DOA-CASSAVA-2563" }
       ],
       "localEvidence": { "text": "910 ไร่ใน ต.หัวเสือ และเป็นพืชรายได้หลักของบ้านกิ่ว/บ้านบอม", "source": "LDD-HUASUEA-2567, GP-MAETHA-STORY" },
-      "todo": ["risks[].fix"]
+      "todo": ["risks[1].fix (ไรแดง: แหล่งแนะนำแต่สารเคมี)"]
     },
     {
       "id": "sugarcane",
@@ -116,29 +119,34 @@
       "ph": { "optimal": [5.0, 8.0], "tolerable": [4.5, 9.0], "source": "ECOCROP-SUGARCANE" },
       "tempC": { "optimal": [24, 37], "tolerable": [15, 41], "source": "ECOCROP-SUGARCANE" },
       "rainMmYear": { "optimal": [1500, 2000], "tolerable": [1000, 5000], "source": "ECOCROP-SUGARCANE" },
-      "texture": { "good": null, "ok": null, "source": null },
-      "drainage": { "value": null, "source": null },
+      "texture": { "good": ["medium", "light"], "ok": [], "source": "DOA-FIELD-2564", "note": "กรมวิชาการเกษตรระบุดินร่วนปนทรายถึงร่วนเหนียว ไม่มีดินเหนียว ดินทรายจัดก็ไม่อยู่ในช่วงนี้ แต่แอปรวมไว้ในกลุ่ม light กับร่วนปนทราย" },
+      "drainage": { "value": "good", "source": "DOA-FIELD-2564, LDD-SUGARCANE-REQ", "note": "กรมพัฒนาที่ดินให้ดินระบายน้ำชั้น 4–6 เหมาะที่สุด ชั้น 1 ไม่เหมาะ" },
       "light": { "value": "full-sun", "source": "ECOCROP-SUGARCANE" },
-      "plantingMonths": { "months": null, "note": null, "source": null },
+      "plantingMonths": { "months": [4, 5, 6], "note": "อ้อยต้นฝนในเขตอาศัยน้ำฝน ถ้ามีน้ำชลประทานปลูกได้ ก.พ.–เม.ย.", "source": "DOA-FIELD-2564" },
       "cycleDays": { "value": [210, 365], "source": "ECOCROP-SUGARCANE" },
       "care": [
         { "text": "ชอบดินลึกมากกว่า 150 ซม. และดินอุดมสมบูรณ์ ดินตื้นจะให้ผลไม่ดี", "source": "ECOCROP-SUGARCANE" }
       ],
-      "risks": [],
+      "risks": [
+        { "risk": "น้ำขัง รากอ้อยขาดอากาศและชะงักโต", "fix": "เลือกที่ดอนหรือที่ลุ่มที่น้ำไม่ท่วมขัง", "source": "DOA-FIELD-2564" },
+        { "risk": "หนอนกออ้อย เจาะหน่อจนยอดแห้งตาย ระบาดแรงช่วงร้อน แล้ง ฝนทิ้งช่วง", "fix": "ถ้ามีแหล่งน้ำ ให้น้ำเพื่อให้อ้อยแตกหน่อชดเชย และปล่อยแตนเบียนไข่ไตรโคแกรมมาช่วงที่พบกลุ่มไข่ ไร่ละ 30,000 ตัวต่อครั้ง ติดต่อกัน 2–3 ครั้ง ถ้าระบาดหนัก ให้ถามเกษตรอำเภอ", "source": "DOA-SUGARCANE-PEST" },
+        { "risk": "โรคแส้ดำ กอแคระ แตกกอมากเหมือนกอหญ้า ใบเล็กแคบ ไม่ย่างปล้อง", "fix": "ใช้ท่อนพันธุ์ที่ไม่เป็นโรค ตัดแส้ดำตั้งแต่เริ่มเห็น ก่อนเยื่อหุ้มหลุด ใส่ถุงไปทำลายนอกแปลง หรือขุดกอที่เป็นโรคไปเผา และปลูกพืชอื่นหมุนเวียนหลังรื้อตอ", "source": "DOA-SUGARCANE-PEST" },
+        { "risk": "โรคใบขาว ใบขาวทั้งกอ แคระ ไม่เป็นลำ", "fix": "ใช้ท่อนพันธุ์จากแหล่งที่ไม่มีโรค ขุดต้นที่เป็นโรคไปทำลายนอกแปลง และกำจัดวัชพืชในแปลงและรอบแปลง", "source": "MOAC-CRI-SUGARCANE-2569" }
+      ],
       "localEvidence": { "text": "772 ไร่ใน ต.หัวเสือ", "source": "LDD-HUASUEA-2567" },
-      "todo": ["texture", "drainage", "plantingMonths", "risks"]
+      "todo": []
     },
     {
       "id": "longan",
       "nameTh": "ลำไย",
       "group": "ไม้ผล",
       "lifeForm": "perennial", "tempBasis": "annual_mean",
-      "ph": { "optimal": [5.0, 6.5], "tolerable": null, "source": "DOA-FRUIT-2566" },
-      "tempC": { "optimal": null, "tolerable": null, "source": "DOA-FRUIT-2566", "note": "ต้องการ 10–22°C ช่วง พ.ย.–ม.ค. เพื่อสร้างตาดอก" },
-      "rainMmYear": { "optimal": [1000, 2000], "tolerable": null, "source": "DOA-FRUIT-2566", "note": "ต้นฉบับเขียน \"ไม่น้อยกว่า 1,000-2,000 มิลลิเมตรต่อปี มีการกระจายของฝนตลอดปี\"" },
+      "ph": { "optimal": [5.0, 6.5], "tolerable": [5.0, 8.0], "source": "DOA-FRUIT-2566 (optimal), ECOCROP-LONGAN (tolerable)" },
+      "tempC": { "optimal": [18, 30], "tolerable": [7, 36], "source": "ECOCROP-LONGAN, DOA-FRUIT-2566 (note)", "note": "ต้องการ 10–22°C ช่วง พ.ย.–ม.ค. เพื่อสร้างตาดอก" },
+      "rainMmYear": { "optimal": [1000, 2000], "tolerable": [800, 3000], "source": "DOA-FRUIT-2566 (optimal), ECOCROP-LONGAN (tolerable)", "note": "ต้นฉบับเขียน \"ไม่น้อยกว่า 1,000-2,000 มิลลิเมตรต่อปี มีการกระจายของฝนตลอดปี\"" },
       "texture": { "good": ["medium", "light"], "ok": [], "source": "UF-IFAS-LONGAN" },
       "drainage": { "value": "good", "source": "UF-IFAS-LONGAN" },
-      "light": { "value": null, "source": null },
+      "light": { "value": "partial-ok", "source": "ECOCROP-LONGAN" },
       "plantingMonths": { "months": [5, 6, 7], "note": null, "source": "DOA-FRUIT-2566" },
       "cycleDays": { "value": null, "source": null, "note": "กิ่งตอนเริ่มให้ผล 2–3 ปีหลังปลูก ต้นเพาะเมล็ดอาจถึง 6 ปี" },
       "care": [
@@ -150,21 +158,21 @@
         { "risk": "ฝนตกหนักช่วงออกดอก ทำให้ดอกร่วง", "fix": null, "source": "UF-IFAS-LONGAN" }
       ],
       "localEvidence": { "text": "1,137 ไร่ใน ต.หัวเสือ", "source": "LDD-HUASUEA-2567" },
-      "todo": ["tempC (ต้นฉบับไทยให้แค่ช่วงที่เจริญเติบโตได้ 4–30°C ไม่ใช่ช่วงเหมาะ)", "แหล่งข้อมูลไทยแทนข้อมูลฟลอริดา สำหรับประเภทดิน การระบายน้ำ การดูแล ความเสี่ยง"]
+      "todo": ["แหล่งข้อมูลไทยแทนข้อมูลฟลอริดา สำหรับประเภทดิน การระบายน้ำ การดูแล ความเสี่ยง"]
     },
     {
       "id": "rubber",
       "nameTh": "ยางพารา",
       "group": "ไม้ยืนต้น",
       "lifeForm": "perennial", "tempBasis": "annual_mean",
-      "ph": { "optimal": null, "tolerable": [4.0, 8.0], "source": "ICRAF-HEVEA", "note": "ขึ้นได้ดีกว่าในดินกรด ห้ามใส่ปูน" },
-      "tempC": { "optimal": [22, 30], "tolerable": null, "source": "LDD-RUBBER (optimal), FAO-RUBBERWOOD, ICRAF-HEVEA (note)", "note": "อุณหภูมิเฉลี่ยทั้งปี แหล่งต่าง ๆ ให้ช่วงต่างกัน: กรมพัฒนาที่ดิน 22–30°C, FAO 20–28°C, ICRAF 23–35°C แอปใช้ค่าของกรมพัฒนาที่ดิน" },
+      "ph": { "optimal": [4.5, 6.0], "tolerable": [4.0, 8.0], "source": "ECOCROP-RUBBER (optimal), ICRAF-HEVEA (tolerable)", "note": "ขึ้นได้ดีกว่าในดินกรด ห้ามใส่ปูน" },
+      "tempC": { "optimal": [22, 30], "tolerable": [10, 45], "source": "LDD-RUBBER (optimal), ECOCROP-RUBBER (tolerable), FAO-RUBBERWOOD, ICRAF-HEVEA (note)", "note": "อุณหภูมิเฉลี่ยทั้งปี แหล่งต่าง ๆ ให้ช่วงต่างกัน: กรมพัฒนาที่ดิน 22–30°C, FAO 20–28°C, ICRAF 23–35°C แอปใช้ค่าของกรมพัฒนาที่ดิน" },
       "coldLimitC": { "value": [14, 15], "source": "FIO-RUBBER-2550, LDD-RUBBER", "note": "ต่ำสุดเฉลี่ยของเดือนที่หนาวที่สุด: องค์การอุตสาหกรรมป่าไม้แบ่ง สูงกว่า 18°C = เหมาะมาก, 14–18°C = เหมาะปานกลาง, ต่ำกว่า 14°C = เหมาะน้อย ส่วนกรมพัฒนาที่ดินบอกว่าถ้าต่ำกว่า 15°C นานเกินไปจะโตช้า" },
       "rainMmYear": { "optimal": [1500, 3000], "tolerable": [1500, 4000], "source": "ICRAF-HEVEA" },
       "texture": { "good": ["medium"], "ok": [], "source": "ICRAF-HEVEA" },
       "drainage": { "value": "good", "source": "ICRAF-HEVEA" },
-      "light": { "value": null, "source": null },
-      "plantingMonths": { "months": null, "note": null, "source": null },
+      "light": { "value": "full-sun", "source": "ECOCROP-RUBBER" },
+      "plantingMonths": { "months": [6], "note": "สำหรับเขตแห้งแล้ง ปลูกต้นฤดูฝนประมาณ มิ.ย. ใช้ต้นชำถุง 2 ฉัตร ปลูกซ่อมให้เสร็จภายใน ส.ค.–ก.ย.", "source": "DOA-NORTH-2563" },
       "cycleDays": { "value": null, "source": null, "note": "อายุเศรษฐกิจ 30–35 ปี" },
       "care": [
         { "text": "ชอบดินร่วนลึกที่ระบายน้ำดี หลีกเลี่ยงดินตื้นหรือดินที่น้ำขัง", "source": "ICRAF-HEVEA" }
@@ -173,7 +181,7 @@
         { "risk": "ปลูกที่สูงเกิน 400–500 เมตร ต้นจะเล็กและได้น้ำยางน้อย", "fix": "ตรวจความสูงของพื้นที่ก่อนปลูก", "source": "ICRAF-HEVEA" }
       ],
       "localEvidence": { "text": "444 ไร่ใน ต.หัวเสือ", "source": "LDD-HUASUEA-2567" },
-      "todo": ["ph.optimal", "plantingMonths", "risks (โรค/แมลง)"]
+      "todo": ["risks (โรค/แมลง)"]
     },
     {
       "id": "mango",
@@ -186,12 +194,16 @@
       "texture": { "good": ["medium", "light"], "ok": ["heavy"], "source": "ECOCROP-MANGO" },
       "drainage": { "value": "good", "source": "ECOCROP-MANGO" },
       "light": { "value": "full-sun", "source": "ECOCROP-MANGO" },
-      "plantingMonths": { "months": null, "note": null, "source": null },
+      "plantingMonths": { "months": [5, 6, 7], "note": "ต้นฤดูฝน ต้นตั้งตัวได้เร็วและไม่ต้องรดน้ำในระยะแรก", "source": "DOA-FRUIT-2566" },
       "cycleDays": { "value": null, "source": null },
-      "care": [],
-      "risks": [],
+      "care": [
+        { "text": "ปลูกในที่สูงไม่เกิน 300 เมตรจากระดับทะเล น้ำไม่ท่วมขัง และดินระบายน้ำและอากาศได้ดี", "source": "DOA-FRUIT-2566" }
+      ],
+      "risks": [
+        { "risk": "ขาดน้ำหลังติดผล เป็นช่วงที่มะม่วงต้องการน้ำมากที่สุด", "fix": "เตรียมแหล่งน้ำไว้ให้พอตั้งแต่ติดผล", "source": "DOA-FRUIT-2566" }
+      ],
       "localEvidence": { "text": "157 ไร่ใน ต.หัวเสือ", "source": "LDD-HUASUEA-2567" },
-      "todo": ["plantingMonths", "care", "risks"]
+      "todo": []
     },
     {
       "id": "peanut",
@@ -204,47 +216,53 @@
       "texture": { "good": ["medium"], "ok": ["heavy", "light"], "source": "ECOCROP-PEANUT" },
       "drainage": { "value": "good", "source": "ECOCROP-PEANUT" },
       "light": { "value": "full-sun", "source": "ECOCROP-PEANUT" },
-      "plantingMonths": { "months": null, "note": null, "source": null },
+      "plantingMonths": { "months": [5, 6, 7, 8], "note": "รุ่นฤดูฝน: ต้นฝน พ.ค.–กลาง มิ.ย. หรือปลายฝน ก.ค.–ส.ค. ไม่รวมรุ่นหน้าแล้ง (ธ.ค.–ก.พ.) เพราะต้องมีน้ำ", "source": "DOA-FIELD-2564" },
       "cycleDays": { "value": [90, 150], "source": "ECOCROP-PEANUT" },
       "care": [
         { "text": "ใช้เป็นพืชหมุนเวียนหลังนาข้าว ช่วยคลุมดิน เก็บความชื้น และเพิ่มอินทรียวัตถุ", "source": "LDD-ACID-RICE" }
       ],
-      "risks": [],
+      "risks": [
+        { "risk": "น้ำขัง ถั่วลิสงชะงักโตและผลผลิตลด", "fix": "เลือกดินที่ระบายน้ำดี", "source": "DOA-FIELD-2564" },
+        { "risk": "รุ่นปลายฝน ถ้าฝนหมดเร็ว หน้าดินจะแห้งแข็งตอนเก็บเกี่ยว ผลผลิตลด", "fix": null, "source": "DOA-FIELD-2564" }
+      ],
       "localEvidence": { "text": "54 ไร่ใน ต.หัวเสือ", "source": "LDD-HUASUEA-2567" },
-      "todo": ["plantingMonths", "risks"]
+      "todo": []
     },
     {
       "id": "tamarind",
       "nameTh": "มะขาม",
       "group": "ไม้ผล",
       "lifeForm": "perennial", "tempBasis": "annual_mean",
-      "ph": { "optimal": null, "tolerable": null, "source": null },
-      "tempC": { "optimal": [20, 33], "tolerable": null, "source": "ICRAF-TAMARIND", "note": "เป็นอุณหภูมิเฉลี่ยทั้งปี ต้นเล็กไม่ทนน้ำค้างแข็ง" },
+      "ph": { "optimal": [5.5, 6.5], "tolerable": [4.5, 8.5], "source": "ECOCROP-TAMARIND" },
+      "tempC": { "optimal": [20, 33], "tolerable": [12, 45], "source": "ICRAF-TAMARIND (optimal), ECOCROP-TAMARIND (tolerable)", "note": "เป็นอุณหภูมิเฉลี่ยทั้งปี ต้นเล็กไม่ทนน้ำค้างแข็ง" },
       "coldLimitC": { "value": [-3, -1], "source": "PFAF-TAMARIND", "note": "ข้อมูลมือสอง ยังไม่ได้ตรวจกับ ECOCROP ต้นฉบับ" },
       "rainMmYear": { "optimal": null, "tolerable": [350, 2700], "source": "ICRAF-TAMARIND" },
-      "texture": { "good": null, "ok": null, "source": null, "note": "ขึ้นได้ในดินเกือบทุกชนิด ชอบดินตะกอนลึก" },
+      "texture": { "good": ["medium", "light"], "ok": ["heavy"], "source": "ECOCROP-TAMARIND", "note": "ขึ้นได้ในดินเกือบทุกชนิด ชอบดินตะกอนลึก" },
       "drainage": { "value": "good", "source": "ICRAF-TAMARIND" },
-      "light": { "value": null, "source": null },
+      "light": { "value": "full-sun", "source": "DOA-TAMARIND", "note": "ECOCROP ระบุว่าทนร่มรำไรได้ แอปใช้คำแนะนำของกรมวิชาการเกษตร" },
       "plantingMonths": { "months": null, "note": null, "source": null },
       "cycleDays": { "value": null, "source": null, "note": "ต้นทาบ/เสียบยอดให้ผลใน 3–4 ปี ต้นเพาะเมล็ด 7–10 ปี" },
       "care": [
         { "text": "ต้องมีฤดูแล้งที่ชัดเจนและยาวจึงจะติดผลดี", "source": "ICRAF-TAMARIND" }
       ],
-      "risks": [],
+      "risks": [
+        { "risk": "หนอนเจาะฝักมะขาม ฝักอ่อนแห้งลีบ ฝักแก่ถูกกัดกินเนื้อใน มีมูลเป็นกระจุกสีน้ำตาลที่ปากรู", "fix": "หมั่นสำรวจและเก็บฝักที่ถูกทำลายทิ้ง ถ้าระบาดหนัก ให้ถามเกษตรอำเภอ", "source": "MOAC-CRI-TAMARIND-2568, DOA-TAMARIND-KM" },
+        { "risk": "โรคราแป้งขาว มีผงขาวคล้ายแป้งที่ใบ ยอดอ่อน และฝัก ทำให้ใบและฝักอ่อนร่วง", "fix": "ตัดแต่งกิ่งไม่ให้ทรงพุ่มทึบ ไม่ให้เป็นที่สะสมโรค ถ้าระบาดหนัก ให้ถามเกษตรอำเภอ", "source": "DOA-TAMARIND-KM" }
+      ],
       "localEvidence": { "text": "44 ไร่ใน ต.หัวเสือ", "source": "LDD-HUASUEA-2567" },
-      "todo": ["ph", "texture", "plantingMonths", "risks"]
+      "todo": ["rainMmYear.optimal (ECOCROP ให้ 800–3,000 มม. เกินช่วงที่ทนได้ของ ICRAF จึงยังไม่ใช้)", "plantingMonths"]
     },
     {
       "id": "ginger",
       "nameTh": "ขิง",
       "group": "พืชผัก/สมุนไพร",
       "lifeForm": "annual", "tempBasis": "growing_season_mean",
-      "ph": { "optimal": [6.0, 7.0], "tolerable": null, "source": "LDD-GINGER" },
-      "tempC": { "optimal": [20, 30], "tolerable": null, "source": "LDD-GINGER" },
+      "ph": { "optimal": [6.0, 7.0], "tolerable": [4.3, 7.5], "source": "LDD-GINGER (optimal), ECOCROP-GINGER (tolerable)" },
+      "tempC": { "optimal": [20, 30], "tolerable": [13, 35], "source": "LDD-GINGER (optimal), ECOCROP-GINGER (tolerable)" },
       "rainMmYear": { "optimal": [1500, null], "tolerable": null, "source": "LDD-GINGER" },
       "texture": { "good": ["medium", "light"], "ok": [], "source": "LDD-GINGER" },
       "drainage": { "value": "good", "source": "LDD-GINGER" },
-      "light": { "value": null, "source": null },
+      "light": { "value": "partial-ok", "source": "ECOCROP-GINGER" },
       "plantingMonths": { "months": [3, 4, 5], "note": "ต้นฝนหรือก่อนฤดูฝนเล็กน้อย", "source": "LDD-GINGER" },
       "cycleDays": { "value": [150, 365], "source": "LDD-GINGER", "note": "ขิงอ่อน 5–6 เดือน ขิงแก่ 11–12 เดือน" },
       "care": [
@@ -256,7 +274,7 @@
         { "risk": "หนอนกระทู้ เพลี้ยไฟ เพลี้ยหอย ไส้เดือนฝอย", "fix": null, "source": "LDD-GINGER" }
       ],
       "localEvidence": { "text": "12 ไร่ใน ต.หัวเสือ", "source": "LDD-HUASUEA-2567" },
-      "todo": ["ph.tolerable", "tempC.tolerable", "light"]
+      "todo": ["rainMmYear.tolerable (ECOCROP มีเพดาน 4,000 มม. แต่ช่วงเหมาะของกรมพัฒนาที่ดินไม่มีเพดาน จึงยังไม่ใช้)"]
     },
     {
       "id": "watermelon",
@@ -269,12 +287,16 @@
       "texture": { "good": ["medium"], "ok": ["light"], "source": "ECOCROP-WATERMELON" },
       "drainage": { "value": "good", "source": "ECOCROP-WATERMELON" },
       "light": { "value": "full-sun", "source": "ECOCROP-WATERMELON" },
-      "plantingMonths": { "months": null, "note": "ชาวแม่ทะปลูกช่วงหน้าแล้ง", "source": "GP-MAETHA-STORY" },
-      "cycleDays": { "value": null, "source": null },
-      "care": [],
-      "risks": [],
+      "plantingMonths": { "months": [1, 2, 3, 11, 12], "note": "ตั้งแต่ต้น พ.ย. ถึง มี.ค. ชาวแม่ทะปลูกช่วงหน้าแล้ง", "source": "DOAE-WATERMELON, GP-MAETHA-STORY (note)" },
+      "cycleDays": { "value": [65, 85], "source": "DOAE-WATERMELON", "note": "นับจากวันงอก พันธุ์เบา 65 วัน พันธุ์หนัก 85 วัน" },
+      "care": [
+        { "text": "แตงโมแพ้หญ้ามาก อย่าให้หญ้าคลุมเถา เพราะหญ้าบังแดดจนต้นอ่อนแอและตายได้", "source": "DOAE-WATERMELON" }
+      ],
+      "risks": [
+        { "risk": "ฝนชุก ต้นมักตายด้วยโรคเถาเหี่ยว ผลเน่าง่ายและไม่หวานจัด", "fix": "ปลูกช่วงหน้าหนาวถึงหน้าแล้ง (พ.ย.–มี.ค.)", "source": "DOAE-WATERMELON" }
+      ],
       "localEvidence": { "text": "ยังปลูกในหน้าแล้ง", "source": "GP-MAETHA-STORY" },
-      "todo": ["plantingMonths.months", "cycleDays", "care", "risks"]
+      "todo": []
     }
   ]
 }

@@ -59,24 +59,24 @@ test("คู่มือ ส่วน 2: เรียงแล้วข้อไ
   assertEqual(rows.slice(1, 4).map((r) => r.verdict), ["ผ่าน", "ผ่าน", "ผ่าน"]);
 });
 
-test("คู่มือ ส่วน 1: ช่วงค่ามาจาก crops.json และลำไยปัจจัยแสงขึ้น \"ยังไม่มีข้อมูล\"", async () => {
+test("คู่มือ ส่วน 1: ช่วงค่ามาจาก crops.json และมะขามเดือนปลูกขึ้น \"ยังไม่มีข้อมูล\"", async () => {
   const crops = await loadCrops();
   const maize = guideNeedRows(cropById(crops, "maize"), createCitations());
   assertEqual(maize.length, 7);
   assertTrue(maize.find((r) => r.key === "ph").needText.includes("5–7"), "pH ข้าวโพดไม่ตรงกับ crops.json");
   const citations = createCitations();
   const longan = guideNeedRows(cropById(crops, "longan"), citations);
-  const light = longan.find((r) => r.key === "light");
-  assertEqual(light.needText, NO_VALUE_TEXT);
-  assertEqual(light.cite, "", "ปัจจัยที่ไม่มีข้อมูลไม่ควรมีบรรทัดที่มา");
+  const months = guideNeedRows(cropById(crops, "tamarind"), createCitations()).find((r) => r.key === "plantingMonths");
+  assertEqual(months.needText, NO_VALUE_TEXT);
+  assertEqual(months.cite, "", "ปัจจัยที่ไม่มีข้อมูลไม่ควรมีบรรทัดที่มา");
   assertTrue(longan.find((r) => r.key === "ph").cite.startsWith("ที่มา: แหล่ง"), "pH ลำไยไม่มีบรรทัดที่มา");
   assertTrue(citations.codes.includes("DOA-FRUIT-2566"), "ไม่มีแหล่ง DOA-FRUIT-2566 ในรายการแหล่ง");
 });
 
-test("คู่มือ ส่วน 2: ลำไยกับแปลงที่ตอบเรื่องแสง ปัจจัยแสงยังขึ้น \"ยังไม่มีข้อมูล\"", async () => {
-  const longan = cropById(await loadCrops(), "longan");
-  const rows = guideCompare({ ph: 6, texture: "medium", drainage: "good", month: 5, light: "full-sun" }, longan, null).rows;
-  assertEqual(rows.find((r) => r.key === "light").verdict, NO_VALUE_TEXT);
+test("คู่มือ ส่วน 2: มะขามกับแปลงที่ตอบเรื่องเดือน เดือนปลูกยังขึ้น \"ยังไม่มีข้อมูล\"", async () => {
+  const tamarind = cropById(await loadCrops(), "tamarind");
+  const rows = guideCompare({ ph: 6, texture: "medium", drainage: "good", month: 5, light: "full-sun" }, tamarind, null).rows;
+  assertEqual(rows.find((r) => r.key === "plantingMonths").verdict, NO_VALUE_TEXT);
   assertEqual(rows[rows.length - 1].verdict, NO_VALUE_TEXT);
 });
 

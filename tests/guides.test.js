@@ -13,14 +13,16 @@ function countGuideItems(guide) {
 
 // ---------- ไฟล์จริง ----------
 
-test("คู่มือ ไฟล์จริง: โหลดได้ครบ 3 คู่มือ (ข้าวโพด มันสำปะหลัง ลำไย) และไม่มีข้าว", async () => {
+test("คู่มือ ไฟล์จริง: โหลดได้ครบ 6 คู่มือ และไม่มีข้าว", async () => {
   const guides = await loadCropGuides();
-  assertEqual(guides.map((g) => g.cropId).sort(), ["cassava", "longan", "maize"]);
+  assertEqual(guides.map((g) => g.cropId).sort(), ["cassava", "longan", "maize", "mango", "peanut", "watermelon"]);
   assertEqual(guideByCropId(guides, "rice-rd6"), null, "ผู้ใช้ตัดข้าวออกจากคู่มือ 1 ธ.ค. 2569");
 });
 
 test("คู่มือ ไฟล์จริง: ไม่มีรายการไหนถูกตัดทิ้ง และไม่มีคำเตือน", async () => {
   const raw = (await fetchJson(CROP_GUIDES_URL)).guides;
+  // แตงโมยังไม่มีตารางปุ๋ยตามค่าวิเคราะห์ดินจากกรมวิชาการเกษตร จึงเป็น null ได้พืชเดียว
+  assertEqual(raw.filter((g) => g.soilTestFertilizer === null).map((g) => g.cropId), ["watermelon"]);
   let guides;
   const warnings = await captureWarnings(async () => { guides = await loadCropGuides(); });
   assertEqual(warnings, []);
@@ -28,7 +30,7 @@ test("คู่มือ ไฟล์จริง: ไม่มีรายก�
     const original = raw.find((g) => g.cropId === guide.cropId);
     assertEqual(countGuideItems(guide), countGuideItems(original), `คู่มือ ${guide.cropId}`);
     assertTrue(guide.summary !== null, `คู่มือ ${guide.cropId} ไม่มี summary`);
-    assertTrue(guide.soilTestFertilizer !== null, `คู่มือ ${guide.cropId} ตารางปุ๋ยถูกตัด`);
+    assertEqual(guide.soilTestFertilizer === null, original.soilTestFertilizer === null, `คู่มือ ${guide.cropId} ตารางปุ๋ยถูกตัด`);
   }
 });
 

@@ -51,9 +51,11 @@ export type LabFormResult = { lab: Lab; error: null; field?: undefined } | { lab
 
 // หาขั้นในตารางที่ค่าตกอยู่: min ≤ ค่า < max (min หรือ max เป็น null = ไม่จำกัด)
 // ค่าที่ตรงขอบพอดีจึงตกขั้นบน เช่น OM 2.0 ในตาราง "1–2" กับ ">2" ได้ขั้น ">2" (เฉลยข้อ f6)
+// ยกเว้นขั้นที่ข้อมูลระบุ maxInclusive: ต้นฉบับเขียน "8–12" กับ ">12" ค่า 12 จึงอยู่ในขั้น "8–12" (ถั่วลิสง มะม่วง)
 export function findBand(bands: Band[] | null | undefined, value: unknown): Band | null {
   if (typeof value !== "number" || !Number.isFinite(value) || !Array.isArray(bands)) return null;
-  return bands.find((band) => (band.min === null || band.min <= value) && (band.max === null || value < band.max)) ?? null;
+  return bands.find((band) => (band.min === null || band.min <= value)
+    && (band.max === null || value < band.max || (band.maxInclusive === true && value === band.max))) ?? null;
 }
 
 // รับเฉพาะตัวเลข 0 ขึ้นไป อย่างอื่น (ว่าง ข้อความ ติดลบ) ถือว่าไม่มีผลแล็บ

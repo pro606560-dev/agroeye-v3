@@ -177,6 +177,8 @@ export type AmountKey = "n" | "p2o5" | "k2o";
 
 /** 1 ขั้นในตารางปุ๋ย: min ≤ ค่า < max */
 export type Band = {
+  /** true = ค่าที่ตรงขอบบนพอดีอยู่ในขั้นนี้ (ต้นฉบับเขียนช่วงปิด เช่น 8–12) */
+  maxInclusive?: boolean;
   min: number | null;
   max: number | null;
   label: string;
