@@ -171,7 +171,7 @@ test("เปิดครั้งแรกแล้วเน็ตหลุด: 
   await expect(page.getByLabel("ดินร่วน")).toBeChecked();
 });
 
-for (const firstVisit of [false, true]) test(`มีรุ่นใหม่: รอผู้ใช้กดแถบก่อน ไม่โหลดใหม่เอง${firstVisit ? " (เปิดครั้งแรกสุด)" : ""}`, async ({ page }) => {
+for (const firstVisit of [false, true]) for (const twoTabs of [false, true]) test(`มีรุ่นใหม่: รอผู้ใช้กดแถบก่อน ไม่โหลดใหม่เอง${firstVisit ? " (เปิดครั้งแรกสุด)" : ""}${twoTabs ? " (สองแท็บ)" : ""}`, async ({ page }) => {
   const types: Record<string, string> = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", webmanifest: "application/manifest+json" };
   let release = 1;
   const server = createServer((request, response) => {
@@ -196,7 +196,13 @@ for (const firstVisit of [false, true]) test(`มีรุ่นใหม่: �
     await page.waitForTimeout(500);
     expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).waiting !== null)).toBe(true);
     expect(await isMarked(page)).toBe(true);
-    await bar.click();
+    if (twoTabs) {
+      const other = await page.context().newPage(); // อีกแท็บอัปเดตไปก่อน แถบในแท็บนี้ต้องยังกดได้
+      await other.goto(page.url());
+      await other.getByRole("button", { name: /มีรุ่นใหม่/ }).click();
+      await expect(other.getByRole("button", { name: /มีรุ่นใหม่/ })).toHaveCount(0);
+    }
+    if (!twoTabs || await bar.count()) await bar.click();
     await expect.poll(() => isMarked(page).catch(() => true)).toBe(false);
     await expect(bar).toHaveCount(0);
   } finally {
@@ -354,4 +360,33 @@ test("แตะรัวและเดินหน้าถอยหลัง�
   await page.getByRole("button", { name: "ดูแผนปลูก" }).evaluate((el: HTMLButtonElement) => { el.click(); el.click(); });
   await expect(page.locator("h1")).toHaveText("แผนปลูกมันสำปะหลัง");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ae3.plots")!).length)).toBe(1);
+});
+
+test("พืชไม่มีคู่มือ: บอกว่าขาดวิธีแก้ ไม่ใช่ขาดข้อมูลดิน และแท็บขั้นตอนพาไปจดรอบปลูกได้", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "ยังไม่รู้จะปลูกอะไร" }).click();
+  await answer(page, "ดินทราย", "6", "น้ำไม่ขัง", /^พ.ค./);
+  await page.getByRole("button", { name: "ดูพืชที่เหมาะ" }).click();
+  await page.getByRole("link", { name: /^ถั่วลิสง/ }).click();
+  await expect(page.getByText(/ยังไม่มีวิธีแก้ที่มีแหล่งอ้างอิง/)).toBeVisible();
+  await page.getByRole("tab", { name: "ขั้นตอน" }).click();
+  await expect(page.getByRole("heading", { name: "ขั้นตอนปลูก" })).toBeVisible();
+  await checkLayout(page);
+  await page.getByRole("link", { name: /ไปจดรอบปลูก/ }).click();
+  await expect(page.getByRole("button", { name: "จดรอบปลูก" })).toBeVisible();
+});
+
+test("เครื่องช้า แตะถัดไปแล้วย้อนกลับทันที: ปุ่มถัดไปยังใช้ได้", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "มันสำปะหลัง" }).click();
+  await page.getByLabel("ดินร่วน").check();
+  // บั๊กเดิมเกิดเฉพาะตอนหน้าใหม่ยังขึ้นไม่ทัน
+  const slow = await page.context().newCDPSession(page);
+  await slow.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  const next = page.getByRole("button", { name: "ถัดไป" });
+  await next.evaluate((el: HTMLButtonElement) => { el.click(); setTimeout(() => history.back(), 0); });
+  await page.waitForTimeout(900);
+  await expect(page.locator("h1")).toHaveText("ดินในแปลงเป็นแบบไหน");
+  await next.click();
+  await expect(page.locator("h1")).toHaveText("ดินเปรี้ยวแค่ไหน");
 });

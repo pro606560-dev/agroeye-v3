@@ -1,0 +1,2 @@
+// นับจำนวนคำสั่งจาก log: node agents/metrics.mjs agents/runs/<วันที่>/round1
+import {readFileSync} from 'fs';let T={};for(const n of ['saeng','kham','noi','ton','fon']){const L=readFileSync(`${process.argv[2]}/${n}.jsonl`,'utf8').trim().split('\n').map(JSON.parse);const c=(f)=>L.filter(f).length;const r={cmds:L.length,taps:c(l=>l.command=='tap'),scrolls:c(l=>l.command=='scroll'),misses:c(l=>l.miss),backs:c(l=>l.command=='back'),jsErrors:c(l=>l.errors.length)};console.log(n,JSON.stringify(r));for(const k in r)T[k]=(T[k]||0)+r[k]}console.log('รวม',JSON.stringify(T))

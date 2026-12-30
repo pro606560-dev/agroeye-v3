@@ -148,6 +148,12 @@ export function PlotForm() {
 
   const leftStep = useRef<string | null>(null);
   useEffect(() => { leftStep.current = null; }, [step]);
+  useEffect(() => {
+    // ย้อนกลับก่อนหน้าใหม่ทันขึ้น step ไม่เปลี่ยน ต้องปลดล็อกปุ่มเอง
+    const unlock = () => { leftStep.current = null; };
+    window.addEventListener("popstate", unlock);
+    return () => window.removeEventListener("popstate", unlock);
+  }, []);
 
   if (!isNew && !previous) return <Navigate to="/" replace />;
   // เปิดข้ามขั้นมาโดยยังไม่ได้ตอบข้อก่อนหน้า ให้กลับไปข้อแรกที่ยังไม่ได้ตอบ

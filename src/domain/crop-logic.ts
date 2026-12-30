@@ -5,6 +5,7 @@ import { MONTH_NAMES, TEXTURE_NAMES } from "./reasons.ts";
 import type { CropResult, Factor, FactorKey, FactorOf, Range, RangePair, Sourced, Texture, TextureNeed } from "./types.ts";
 
 export const NO_DATA_TEXT = "ยังไม่มีข้อมูล — สอบถามเกษตรอำเภอแม่ทะ";
+export const NO_FIX_TEXT = "ยังไม่มีวิธีแก้ที่มีแหล่งอ้างอิง — สอบถามเกษตรอำเภอแม่ทะ";
 export const NO_VALUE_TEXT = "ยังไม่มีข้อมูล";
 export const LAB_HINT = "ส่งดินตรวจได้ที่สถานีพัฒนาที่ดินลำปาง";
 

@@ -1,12 +1,14 @@
+import { Link } from "react-router";
 import { CLIMATE_NOTE } from "../../data/climate.ts";
 import { conflicts } from "../../data/index.ts";
-import { LAB_HINT, NO_DATA_TEXT, monthNames, sourcedNote } from "../../domain/crop-logic.ts";
+import { LAB_HINT, NO_DATA_TEXT, NO_FIX_TEXT, monthNames, sourcedNote } from "../../domain/crop-logic.ts";
 import { guideProblemCards, guideStepGroups } from "../../domain/guide-logic.ts";
 import { type Plan, TOP_FIX_COUNT } from "../../domain/plan-logic.ts";
 import { fixSpeechSentences, toSpokenThai } from "../../domain/speech-text.ts";
 import type { Crop, Guide } from "../../domain/types.ts";
 import { monthConflict } from "../../domain/verdict.ts";
-import { Source, SourcedList, SpeakButton } from "../../ui/parts.tsx";
+import { Source, SourcedList, SpeakButton, button } from "../../ui/parts.tsx";
+import { plotLink } from "../links.ts";
 import { BothSources } from "./BothSources.tsx";
 import s from "./plan.module.css";
 
@@ -19,12 +21,12 @@ export function SoilTab({ crop, plan }: { crop: Crop; plan: Plan }) {
       {/* ถ้าวิธีแก้แสดงครบด้านบนแล้ว ไม่ต้องแสดงซ้ำ */}
       {hasMoreFixes && <>
         <h2>วิธีแก้ทุกข้อ</h2>
-        <SpeakButton label="ฟังวิธีแก้ทั้งหมด" sentences={() => fixSpeechSentences(plan.fixGroups).map(toSpokenThai)} />
+        <SpeakButton label="ฟังวิธีแก้ทั้งหมด" sentences={() => fixSpeechSentences(plan.fixGroups).map((text) => toSpokenThai(text === NO_DATA_TEXT ? NO_FIX_TEXT : text))} />
       </>}
       {hasMoreFixes && plan.fixGroups.map((group) => (
         <section key={group.key}>
           <h3>{group.label}</h3>
-          {group.fixes.length > 0 ? <SourcedList items={group.fixes} /> : <p>{NO_DATA_TEXT}</p>}
+          {group.fixes.length > 0 ? <SourcedList items={group.fixes} /> : <p>{NO_FIX_TEXT}</p>}
         </section>
       ))}
       <h2>เทียบทีละข้อ</h2>
@@ -45,7 +47,7 @@ export function SoilTab({ crop, plan }: { crop: Crop; plan: Plan }) {
   );
 }
 
-export function StepsTab({ crop, guide }: { crop: Crop; guide: Guide }) {
+export function StepsTab({ crop, guide, plotId }: { crop: Crop; guide: Guide; plotId: string | null }) {
   const groups = guideStepGroups(guide.steps);
   const conflict = monthConflict(crop.id, conflicts);
   const months = crop.plantingMonths;
@@ -53,7 +55,8 @@ export function StepsTab({ crop, guide }: { crop: Crop; guide: Guide }) {
   const speech = () => groups.flatMap((group) => [group.label, ...group.steps.map((step) => step.text)]).map(toSpokenThai);
   return (
     <>
-      <SpeakButton label="ฟังขั้นตอน" sentences={speech} />
+      {plotId && <Link className={button.secondary} to={plotLink(plotId)}>ปลูกแล้ว ไปจดรอบปลูก</Link>}
+      {groups.length > 0 && <SpeakButton label="ฟังขั้นตอน" sentences={speech} />}
       {conflict ? <BothSources conflict={conflict} /> : (
         <section>
           <h2>เดือนปลูก</h2>
@@ -62,7 +65,7 @@ export function StepsTab({ crop, guide }: { crop: Crop; guide: Guide }) {
           <Source of={months.source} />
         </section>
       )}
-      {groups.length === 0 && <p>{NO_DATA_TEXT}</p>}
+      {groups.length === 0 && <section><h2>ขั้นตอนปลูก</h2><p>{NO_DATA_TEXT}</p></section>}
       {groups.map((group) => (
         <section key={group.stage}>
           <h2>{group.label}</h2>
@@ -86,7 +89,7 @@ export function ProblemsTab({ crop, guide }: { crop: Crop; guide: Guide }) {
           <summary>{card.name}</summary>
           {card.sign && <><h3>อาการ</h3><p>{card.sign}</p></>}
           <h3>วิธีแก้</h3>
-          <p>{card.fix ?? NO_DATA_TEXT}</p>
+          <p>{card.fix ?? NO_FIX_TEXT}</p>
           <Source of={card.source} />
         </details>
       ))}

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { climate, conflicts, cropById, guideByCropId, guideOrEmpty } from "../../data/index.ts";
-import { NO_DATA_TEXT } from "../../domain/crop-logic.ts";
+import { NO_FIX_TEXT } from "../../domain/crop-logic.ts";
 import { TOP_FIX_COUNT, buildPlan, planSpeech } from "../../domain/plan-logic.ts";
 import type { VerdictStatus } from "../../domain/verdict.ts";
 import { Ground } from "../../ui/Ground.tsx";
@@ -43,7 +43,7 @@ export function PlanPage() {
         {topFixes.map((group) => (
           <li key={group.key}>
             <h3>{group.label}</h3>
-            {group.fixes.length > 0 ? <SourcedList items={group.fixes} /> : <p>{NO_DATA_TEXT}</p>}
+            {group.fixes.length > 0 ? <SourcedList items={group.fixes} /> : <p>{NO_FIX_TEXT}</p>}
           </li>
         ))}
       </ol>
@@ -66,7 +66,7 @@ export function PlanPage() {
       {plan.verdict.disputedMonth && <BothSources conflict={plan.verdict.disputedMonth} />}
 
       {!isFix && fixes}
-      <SpeakButton label="ฟังสรุป" sentences={() => planSpeech(plan, crop, NO_DATA_TEXT)} />
+      <SpeakButton label="ฟังสรุป" sentences={() => planSpeech(plan, crop, NO_FIX_TEXT)} />
 
       <section>
         <h2>{record ? plotTitle(record) : "แปลงนี้"}</h2>
@@ -89,7 +89,7 @@ export function PlanPage() {
       <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`} className={s.panel}>
         {tab === "soil" && <SoilTab crop={crop} plan={plan} />}
         {tab === "fertilizer" && <FertilizerTab key={plotKey} guide={guide} record={record} month={plot.month} />}
-        {tab === "steps" && <StepsTab crop={crop} guide={guide} />}
+        {tab === "steps" && <StepsTab crop={crop} guide={guide} plotId={record?.id ?? null} />}
         {tab === "problems" && <ProblemsTab crop={crop} guide={guide} />}
       </div>
 
