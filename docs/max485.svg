@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" font-family="Noto Sans Thai, Sarabun, sans-serif" font-size="24" fill="#1c2430">
+<rect width="900" height="620" fill="#fff"/>
+<text x="450" y="44" text-anchor="middle" font-size="30" font-weight="700">โมดูล MAX485 (TTL to RS485) และการต่อสาย</text>
+<text x="450" y="78" text-anchor="middle" fill="#555">ภาพวาด ไม่ใช่ภาพถ่าย สีแผงและลำดับขาแต่ละร้านต่างกัน ให้ดูตัวหนังสือบนแผง</text>
+<rect x="290" y="150" width="320" height="250" rx="8" fill="#1f5fa8"/>
+<rect x="400" y="235" width="90" height="70" fill="#111"/><text x="445" y="278" text-anchor="middle" fill="#ddd" font-size="17">MAX485</text>
+<rect x="545" y="205" width="85" height="130" rx="4" fill="#2f9e58"/><circle cx="587" cy="240" r="20" fill="#cfd4d8"/><circle cx="587" cy="300" r="20" fill="#cfd4d8"/><path d="M573 240h28M573 300h28" stroke="#444" stroke-width="5"/>
+<g fill="#e8c34a"><rect x="262" y="172" width="46" height="12"/><rect x="262" y="230" width="46" height="12"/><rect x="262" y="288" width="46" height="12"/><rect x="262" y="346" width="46" height="12"/></g>
+<g fill="#fff" font-weight="700" font-size="22"><text x="318" y="186">RO</text><text x="318" y="244">RE</text><text x="318" y="302">DE</text><text x="318" y="360">DI</text><text x="480" y="185">VCC</text><text x="480" y="385">GND</text><text x="518" y="248">B</text><text x="518" y="308">A</text></g>
+<g fill="none" stroke-width="6"><path d="M262 178H150" stroke="#2b6cb0"/><path d="M262 236H205V294H262M205 265H150" stroke="#805ad5"/><path d="M262 352H150" stroke="#dd6b20"/><path d="M630 240H740" stroke="#2f855a"/><path d="M630 300H740" stroke="#d9a400"/><path d="M500 150V118H740" stroke="#c53030"/><path d="M500 400V440H740" stroke="#222"/></g>
+<g text-anchor="end" font-weight="700"><text x="140" y="186">D2</text><text x="140" y="273">D4</text><text x="140" y="360">D3</text></g>
+<text x="30" y="120" font-weight="700">ฝั่ง UNO</text>
+<g font-weight="700"><text x="750" y="126">5V</text><text x="750" y="248">สายเขียว</text><text x="750" y="308">สายเหลือง</text><text x="750" y="448">GND</text></g>
+<text x="30" y="500">เซนเซอร์ CM-8in1: สายแดงต่อ 5V, สายดำต่อ GND, เหลืองต่อ A, เขียวต่อ B</text>
+<text x="30" y="540">RE กับ DE ต่อรวมกันเข้า D4 บนเบรดบอร์ด</text>
+<text x="30" y="580" fill="#b3261e" font-weight="700">ถอดสาย USB ก่อนต่อหรือย้ายสายทุกครั้ง และอย่าซื้อ MAX232 หรือ RS232</text>
+</svg>

@@ -7,6 +7,7 @@ import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice, Page, button } from "../../ui/parts.tsx";
 import { editPlotLink, planLink, recommendLink } from "../links.ts";
 import { PlotFacts, plotTitle } from "../plot/PlotParts.tsx";
+import { SensorValues } from "../plot/SensorReader.tsx";
 import { Plantings } from "./Plantings.tsx";
 
 export function PlotPage() {
@@ -22,6 +23,7 @@ export function PlotPage() {
     <Page title={plotTitle(record)} back="/plots">
       <PlotFacts plot={plot} link={(step) => editPlotLink(record.id, null, step, "plots")} />
       {kit.length > 0 && <p>ค่าจากชุดตรวจดินในแอปเดิม: {kit.map(([name, value]) => `${name} ${value}`).join(", ")} mg/kg เก็บไว้ดูเท่านั้น ไม่ใช้คำนวณปุ๋ย</p>}
+      {plot.sensor && <><h2>ค่าจากเครื่องวัด</h2><SensorValues reading={plot.sensor} /></>}
       <Link className={button.secondary} to={editPlotLink(record.id, null, "name", "plots")}>แก้ชื่อแปลง</Link>
       <h2>วางแผนปลูกในแปลงนี้</h2>
       {guides.map((guide) => <Link key={guide.cropId} className={button.secondary} to={planLink(guide.cropId, record.id, "plots")}>{cropById(guide.cropId)!.nameTh}</Link>)}

@@ -462,3 +462,79 @@ test("ข้อแดด: ไม่ตอบไปต่อไม่ได้ �
   await expect(page.locator("h1")).toHaveText("จะปลูกเดือนไหน");
   await expect(page.getByLabel(/ชื่อแปลง/)).toHaveCount(0);
 });
+
+/** พอร์ต USB จำลอง: ส่งข้อความตามรายการ แล้วจบแบบที่กำหนด */
+const fakeSerial = (page: Page, chunks: string[], end: "wait" | "unplug" | "busy" | "cancel" = "wait") => page.addInitScript(([list, ending]) => {
+  Object.defineProperty(navigator, "serial", { configurable: true, value: { requestPort: async () => {
+    if (ending === "cancel") throw new DOMException("", "NotFoundError");
+    let open = false;
+    return {
+      readable: new ReadableStream({ start(controller) {
+        list.forEach((text) => controller.enqueue(new TextEncoder().encode(text)));
+        if (ending === "unplug") setTimeout(() => controller.error(new Error("lost")), 50);
+      } }),
+      open: async () => { if (ending === "busy" || open) throw new Error("busy"); open = true; },
+      close: async () => { open = false; (window as unknown as { portClosed: boolean }).portClosed = true; },
+    };
+  } } });
+}, [chunks, end] as const);
+const LINE = "AE1;SM=31.2;ST=27.4;EC=210;PH=6.2;N=12;P=8;K=60;SAL=115;CAP=409;RES=531;AT=29.3;AH=64;*06\r\n";
+const phStep = async (page: Page) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "มันสำปะหลัง" }).click();
+  await page.getByLabel("ดินร่วน").check();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+};
+const readButton = (page: Page) => page.getByRole("button", { name: "อ่านจากเครื่องวัด (สาย USB)" });
+
+test("เครื่องวัด USB: อ่านค่า กดใช้ pH แล้วค่าทั้งหมดอยู่ในหน้าแปลง", async ({ page }) => {
+  // บรรทัดแรกขาดหัว และบรรทัดหนึ่งมาไม่พร้อมกัน เหมือนตอนเปิดพอร์ตกลางทาง
+  await fakeSerial(page, [LINE.slice(20), LINE.slice(0, 30), LINE.slice(30), LINE.repeat(4)]);
+  await phStep(page);
+  await readButton(page).click();
+  await expect(page.getByText("แอปไม่ใช้คำนวณปุ๋ย")).toBeVisible();
+  await expect(page.getByLabel(/ค่า pH จาก/)).toHaveValue("");
+  await checkLayout(page);
+  await page.getByRole("button", { name: "ใช้ค่า pH 6.2" }).click();
+  await expect(page.getByLabel(/ค่า pH จาก/)).toHaveValue("6.2");
+  expect(await page.evaluate(() => (window as unknown as { portClosed: boolean }).portClosed)).toBe(true);
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("น้ำไม่ขัง").check();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByRole("radio", { name: /^พ.ค./ }).check({ force: true });
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("แดดจัด").check();
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.getByRole("heading", { name: "แผนปลูกมันสำปะหลัง" })).toBeVisible();
+  await page.goto("./#/plots");
+  await page.locator("main a[href*='/plots/']").first().click();
+  await expect(page.getByRole("heading", { name: "ค่าจากเครื่องวัด" })).toBeVisible();
+  await expect(page.getByText("210")).toBeVisible();
+  await checkLayout(page);
+});
+
+for (const [name, chunks, end, message] of [
+  ["สายหลุด", [LINE], "unplug", /สาย USB หลุด/],
+  ["พอร์ตถูกใช้อยู่", [], "busy", /ปิดหน้าต่าง Serial Monitor/],
+] as const) test(`เครื่องวัด USB: ${name} บอกวิธีแก้ และกรอกเองต่อได้`, async ({ page }) => {
+  await fakeSerial(page, [...chunks], end);
+  await phStep(page);
+  await readButton(page).click();
+  await expect(page.getByText(message)).toBeVisible();
+  await expect(readButton(page)).toBeEnabled();
+  await page.getByLabel(/ค่า pH จาก/).fill("6");
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await expect(page.getByLabel("น้ำไม่ขัง")).toBeVisible();
+});
+
+test("เครื่องวัด USB: ปิดหน้าต่างเลือกช่องไม่ขึ้นข้อผิดพลาด และเบราว์เซอร์ที่ไม่มี Web Serial ไม่เห็นปุ่ม", async ({ page, context }) => {
+  await fakeSerial(page, [], "cancel");
+  await phStep(page);
+  await readButton(page).click();
+  await expect(readButton(page)).toBeEnabled();
+  const phone = await context.newPage();
+  await phone.addInitScript(() => { delete (Navigator.prototype as unknown as { serial?: unknown }).serial; });
+  await phStep(phone);
+  await expect(phone.getByLabel(/ค่า pH จาก/)).toBeVisible();
+  await expect(readButton(phone)).toHaveCount(0);
+});

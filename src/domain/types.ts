@@ -69,6 +69,16 @@ export interface PlotFactors {
 
 export type TextureConfidence = "survey" | "fairly-sure" | "unsure";
 
+export type SensorKey = "PH" | "SM" | "ST" | "EC" | "N" | "P" | "K" | "SAL" | "CAP" | "RES" | "AT" | "AH";
+
+/** ค่ากลางของการอ่านหลายครั้ง พร้อมค่าต่ำสุดและสูงสุด */
+export interface SensorValue { value: number; min: number; max: number }
+
+export interface SensorReading {
+  readAt: string;
+  values: Partial<Record<SensorKey, SensorValue>>;
+}
+
 /** แปลงที่ผู้ใช้กรอก ช่องที่ขึ้นด้วย ? มีเฉพาะแปลงที่นำเข้าจากแอปรุ่นเดิม และไม่ใช้คิดคะแนน */
 export interface Plot extends PlotFactors {
   name: string | null;
@@ -82,6 +92,8 @@ export interface Plot extends PlotFactors {
   sensorLight?: number | null;
   sensorPh?: number | null;
   sensorEc?: number | null;
+  /** ค่าจากบอร์ดที่อ่านผ่าน USB แสดงอย่างเดียว ไม่ใช้คิดคะแนนหรือปุ๋ย */
+  sensor?: SensorReading | null;
 }
 
 export interface Climate {

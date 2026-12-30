@@ -17,6 +17,7 @@ import { readStorage, removeStorage, writeStorage } from "../../storage/storage.
 import { Notice, Page, button } from "../../ui/parts.tsx";
 import { NEW_PLOT, UNSAVED, afterEditLink, editPlotLink, newPlotLink, readFrom } from "../links.ts";
 import { Choice } from "./Choice.tsx";
+import { SensorReader } from "./SensorReader.tsx";
 import { SoilTest } from "./SoilTest.tsx";
 import s from "./plot.module.css";
 
@@ -68,6 +69,8 @@ function PhStep({ draft, change }: StepProps) {
         value={value ?? 7} onChange={(e) => change({ phText: Number(e.target.value).toFixed(1), phUnknown: false })} />
       <div className={s.scale} aria-hidden="true"><span>เปรี้ยว</span><span>ด่าง</span></div>
       <p>ปกติคือ {PH_NORMAL_MIN}–{PH_NORMAL_MAX}</p>
+      <SensorReader reading={draft.sensor ?? null} onRead={(sensor) => change({ sensor })}
+        onUsePh={(ph) => change({ phText: ph.toFixed(1), phUnknown: false })} />
       <Choice name="ph" title="ไม่ทราบ ยังไม่ได้วัด" checked={draft.phUnknown} onPick={() => change({ phText: "", phUnknown: true })} />
       <div role="status">{draft.phUnknown && <p>{LAB_HINT}</p>}</div>
     </>

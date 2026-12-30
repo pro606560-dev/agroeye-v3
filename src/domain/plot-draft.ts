@@ -3,7 +3,7 @@
 
 import { PH_INPUT_MAX, PH_INPUT_MIN, PH_NORMAL_MAX, PH_NORMAL_MIN, PH_VERY_ACID_MAX } from "./config.ts";
 import { type SoilTestAnswers, textureConfidence } from "./soil-test.ts";
-import type { Plot, PlotDrainage, PlotLight, Texture } from "./types.ts";
+import type { Plot, PlotDrainage, PlotLight, SensorReading, Texture } from "./types.ts";
 import { isBlank, isTextInRange, parseDecimal } from "./util.ts";
 
 export const UNKNOWN = "unknown";
@@ -17,6 +17,8 @@ export interface PlotDraft extends SoilTestAnswers {
   drainage: OrUnknown<PlotDrainage>;
   month: OrUnknown<number>;
   light: OrUnknown<PlotLight>;
+  /** ค่าจากเครื่องวัด เก็บไว้ดูเทียบ ไม่ลงช่อง pH เองจนกว่าผู้ใช้จะกดใช้ */
+  sensor?: SensorReading | null;
 }
 
 export type PlotStep = "soil" | "ph" | "water" | "month" | "light" | "name";
@@ -42,6 +44,7 @@ export function draftFromPlot(plot: Plot): PlotDraft {
     drainage: plot.drainage ?? UNKNOWN,
     month: plot.month ?? UNKNOWN,
     light: plot.light ?? UNKNOWN,
+    ...(plot.sensor && { sensor: plot.sensor }),
   };
 }
 
@@ -83,5 +86,6 @@ export function buildPlot(draft: PlotDraft, previous: Plot | null = null): Plot 
     drainage: known(draft.drainage),
     month: known(draft.month),
     light: known(draft.light),
+    ...(draft.sensor && { sensor: draft.sensor }),
   };
 }
