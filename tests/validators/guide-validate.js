@@ -99,7 +99,7 @@ export function keepValidSummary(cropId, summary, sourceCodes) {
 
 // ขั้นในตารางเรียงจากน้อยไปมาก: ขั้นแรก min เป็น null, ขั้นสุดท้าย max เป็น null
 // และ max ของขั้นก่อนต้องเท่ากับ min ของขั้นถัดไป เพื่อให้ค่าดินทุกค่าตกอยู่ในขั้นเดียวพอดี
-// (ช่วงของขั้น: min ≤ ค่า < max ตาม _schema)
+// (ช่วงของขั้น: min ≤ ค่า < max และรวม max ถ้ามี maxInclusive ตาม _schema)
 export function checkTierLinks(tiers) {
   const errors = [];
   if (tiers[0].min !== null) errors.push("ขั้นแรก min ต้องเป็น null");

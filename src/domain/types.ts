@@ -175,7 +175,7 @@ export interface GuideProblem {
 export type LabKey = "om" | "p" | "k";
 export type AmountKey = "n" | "p2o5" | "k2o";
 
-/** 1 ขั้นในตารางปุ๋ย: min ≤ ค่า < max */
+/** 1 ขั้นในตารางปุ๋ย: min ≤ ค่า < max (รวม max ด้วยถ้า maxInclusive) */
 export type Band = {
   /** true = ค่าที่ตรงขอบบนพอดีอยู่ในขั้นนี้ (ต้นฉบับเขียนช่วงปิด เช่น 8–12) */
   maxInclusive?: boolean;

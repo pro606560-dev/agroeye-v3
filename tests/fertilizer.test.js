@@ -14,12 +14,13 @@ async function fertilizerGuide(cropId) {
 
 // ---------- findBand ----------
 
-test("ปุ๋ย findBand: ค่าตรงขอบล่างอยู่ในขั้นนั้น (min ≤ ค่า) ค่าตรงขอบบนขึ้นขั้นถัดไป (ค่า < max)", async () => {
+test("ปุ๋ย findBand: ค่าตรงขอบอ่านตามเครื่องหมายในตารางต้นฉบับ", async () => {
   const om = (await fertilizerGuide("cassava")).soilTestFertilizer.om;
   assertEqual(findBand(om, 0.6).label, "0.60–1.00", "ขอบล่าง 0.6");
   assertEqual(findBand(om, 0.59).label, "<0.60");
-  assertEqual(findBand(om, 1.0).label, "1.00–2.00", "ขอบบนของขั้น 0.60–1.00");
-  assertEqual(findBand(om, 2.0).label, ">2.00");
+  assertEqual(findBand(om, 1.0).label, "1.00–2.00", "ต้นฉบับซ้อนกันที่ 1.00 ใช้ขั้นนี้");
+  assertEqual(findBand(om, 2.0).label, "1.00–2.00", "2.0 ไม่มากกว่า 2");
+  assertEqual(findBand(om, 2.01).label, ">2.00");
   assertEqual(findBand(om, 0).label, "<0.60", "ขั้นแรก min เป็น null = ไม่จำกัด");
   assertEqual(findBand(om, 50).label, ">2.00", "ขั้นสุดท้าย max เป็น null = ไม่จำกัด");
 });
@@ -40,7 +41,7 @@ test("ปุ๋ย: ตัวเลขทุกตัวอ่านจากต
     const guide = await fertilizerGuide(cropId);
     const table = guide.soilTestFertilizer;
     table.om.forEach((band) => {
-      const value = band.min ?? 0;
+      const value = band.min === null ? 0 : band.min + 0.01; // ค่าในขั้น ส่วนค่าที่ตรงขอบมีเทสต์แยก
       assertEqual(recommendFertilizer(guide, { om: value, p: null, k: null }).n, band.n, `${cropId} OM ${value}`);
     });
     assertEqual(recommendFertilizer(guide, { om: 1, p: 1, k: 1 }).unit, table.unit);
@@ -96,7 +97,8 @@ test("ปุ๋ย approxLevel: P/K ได้ ต่ำ / ปานกลาง 
   const cassava = await fertilizerGuide("cassava");
   assertEqual(approxLevel(cassava, "p", 3), "ต่ำ");
   assertEqual(approxLevel(cassava, "p", 12), "ปานกลาง");
-  assertEqual(approxLevel(cassava, "p", 30), "สูง", "ตรงขอบขึ้นขั้นบน");
+  assertEqual(approxLevel(cassava, "p", 30), "ปานกลาง", "ตาราง: 5–30 กับ >30");
+  assertEqual(approxLevel(cassava, "p", 30.1), "สูง");
   assertEqual(approxLevel(cassava, "k", 89.9), "ปานกลาง");
   assertEqual(approxLevel(cassava, "n", 40), null, "N ไม่แปลงเป็นระดับ");
   assertEqual(approxLevel(cassava, "om", 1), null);
@@ -201,12 +203,24 @@ test("ปุ๋ย ตัวตรวจข้อมูล: lateRainNFactor ต�
   }
 });
 
-test("ปุ๋ย ถั่วลิสงและมะม่วง: ค่าที่ตรงขอบบนของช่วงอยู่ในช่วงนั้น ตามตารางต้นฉบับ (8–12 กับ >12)", async () => {
+test("ปุ๋ยทุกพืชที่มีตาราง: ค่าที่ตรงขอบบนของช่วงอยู่ในช่วงนั้น ตามตารางต้นฉบับ (8–12 กับ >12)", async () => {
   const guides = await getGuides();
   const amounts = (id, lab) => {
     const { n, p2o5, k2o } = recommendFertilizer(guideByCropId(guides, id), lab, {});
     return [n, p2o5, k2o];
   };
+  assertEqual(amounts("maize", { om: 2, p: 15, k: 100 }), [10, 5, 10]);
+  assertEqual(amounts("maize", { om: 2.1, p: 15.1, k: 101 }), [5, 2.5, 5]);
+  assertEqual(amounts("cassava", { om: 2, p: 30, k: 90 }), [8, 4, 8]);
+  assertEqual(amounts("cassava", { om: 2.1, p: 30.1, k: 91 }), [4, 2, 4]);
+  assertEqual(amounts("longan", { om: 2.5, p: 45, k: 100 }), [720, 400, 680]);
+  assertEqual(amounts("longan", { om: 2.6, p: 46, k: 101 }), [360, 200, 360]);
+  // ทุกตาราง: ถ้าขั้นถัดไปเขียนว่า ">" ค่าที่ตรงขอบต้องอยู่ในขั้นก่อนหน้า
+  for (const { cropId, soilTestFertilizer: table } of guides) for (const lab of table ? ["om", "p", "k"] : []) {
+    table[lab].slice(1).forEach((band, i) => {
+      if (i > 0 && band.label.startsWith(">")) assertEqual(findBand(table[lab], band.min).label, table[lab][i].label, `${cropId} ${lab}`);
+    });
+  }
   assertEqual(amounts("peanut", { om: 0.9, p: 7.9, k: 39 }), [0, 9, 6]);
   assertEqual(amounts("peanut", { om: 1, p: 12, k: 40 }), [0, 6, 3]);
   assertEqual(amounts("peanut", { om: 2, p: 12.1, k: 41 }), [0, 3, 3]);

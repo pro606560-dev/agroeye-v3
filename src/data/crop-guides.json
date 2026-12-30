@@ -7,7 +7,7 @@
     "steps": "ขั้นตอนเรียงตามเวลา [{ stage, text, source }] stage: prepare = เตรียมดิน, plant = ปลูก, care = ดูแล, fertilize = ใส่ปุ๋ย, harvest = เก็บเกี่ยว",
     "quality": "สิ่งที่ทำให้ผลผลิตมีคุณภาพ [{ text, source }]",
     "problems": "ปัญหาที่พบบ่อย [{ type, name, sign, fix, source }] type: deficiency = ขาดธาตุอาหาร, pest = แมลง, disease = โรค, weather = ลมฟ้าอากาศ | fix เป็น null ได้ถ้าแหล่งไม่ได้บอกวิธีแก้",
-    "soilTestFertilizer": "ตารางปุ๋ยตามค่าวิเคราะห์ดินจากแล็บ (ใช้ใน task 25 เท่านั้น task 21–24 ยังไม่ต้องแสดง) ช่วงแต่ละขั้น: min ≤ ค่า < max, min หรือ max เป็น null = ไม่จำกัด"
+    "soilTestFertilizer": "ตารางปุ๋ยตามค่าวิเคราะห์ดินจากแล็บ (ใช้ใน task 25 เท่านั้น task 21–24 ยังไม่ต้องแสดง) ช่วงแต่ละขั้น: min ≤ ค่า < max, min หรือ max เป็น null = ไม่จำกัด ขั้นที่มี maxInclusive: true รวมค่า max ด้วย เพราะต้นฉบับเขียนขั้นถัดไปเป็น \">\""
   },
   "guides": [
     {
@@ -52,17 +52,17 @@
         "methods": { "om": "Walkley and Black", "p": "Bray II (ถ้า pH มากกว่า 7.3 ใช้ Olsen)", "k": "1 N NH4OAc pH 7.0" },
         "om": [
           { "min": null, "max": 1, "label": "<1", "n": 15, "extra": "+ ปุ๋ยอินทรีย์ 500–1,000 กก./ไร่" },
-          { "min": 1, "max": 2, "label": "1–2", "n": 10 },
+          { "min": 1, "max": 2, "maxInclusive": true, "label": "1–2", "n": 10 },
           { "min": 2, "max": null, "label": ">2", "n": 5 }
         ],
         "p": [
           { "min": null, "max": 10, "label": "<10", "p2o5": 10 },
-          { "min": 10, "max": 15, "label": "10–15", "p2o5": 5 },
+          { "min": 10, "max": 15, "maxInclusive": true, "label": "10–15", "p2o5": 5 },
           { "min": 15, "max": null, "label": ">15", "p2o5": 2.5 }
         ],
         "k": [
           { "min": null, "max": 60, "label": "<60", "k2o": 15 },
-          { "min": 60, "max": 100, "label": "60–100", "k2o": 10 },
+          { "min": 60, "max": 100, "maxInclusive": true, "label": "60–100", "k2o": 10 },
           { "min": 100, "max": null, "label": ">100", "k2o": 5 }
         ],
         "notes": [
@@ -112,17 +112,17 @@
         "om": [
           { "min": null, "max": 0.6, "label": "<0.60", "n": 16, "extra": "+ ปุ๋ยอินทรีย์ 500–1,000 กก. น้ำหนักแห้ง/ไร่" },
           { "min": 0.6, "max": 1.0, "label": "0.60–1.00", "n": 16 },
-          { "min": 1.0, "max": 2.0, "label": "1.00–2.00", "n": 8 },
+          { "min": 1.0, "max": 2.0, "maxInclusive": true, "label": "1.00–2.00", "n": 8 },
           { "min": 2.0, "max": null, "label": ">2.00", "n": 4 }
         ],
         "p": [
           { "min": null, "max": 5, "label": "<5", "p2o5": 8 },
-          { "min": 5, "max": 30, "label": "5–30", "p2o5": 4 },
+          { "min": 5, "max": 30, "maxInclusive": true, "label": "5–30", "p2o5": 4 },
           { "min": 30, "max": null, "label": ">30", "p2o5": 2 }
         ],
         "k": [
           { "min": null, "max": 30, "label": "<30", "k2o": 16 },
-          { "min": 30, "max": 90, "label": "30–90", "k2o": 8 },
+          { "min": 30, "max": 90, "maxInclusive": true, "label": "30–90", "k2o": 8 },
           { "min": 90, "max": null, "label": ">90", "k2o": 4 }
         ],
         "notes": [
@@ -171,17 +171,17 @@
         "methods": { "om": "Walkley and Black", "p": "Bray II", "k": "NH4OAc pH 7" },
         "om": [
           { "min": null, "max": 1.5, "label": "<1.5", "n": 1440 },
-          { "min": 1.5, "max": 2.5, "label": "1.5–2.5", "n": 720 },
+          { "min": 1.5, "max": 2.5, "maxInclusive": true, "label": "1.5–2.5", "n": 720 },
           { "min": 2.5, "max": null, "label": ">2.5", "n": 360 }
         ],
         "p": [
           { "min": null, "max": 15, "label": "<15", "p2o5": 800 },
-          { "min": 15, "max": 45, "label": "15–45", "p2o5": 400 },
+          { "min": 15, "max": 45, "maxInclusive": true, "label": "15–45", "p2o5": 400 },
           { "min": 45, "max": null, "label": ">45", "p2o5": 200 }
         ],
         "k": [
           { "min": null, "max": 50, "label": "<50", "k2o": 1360 },
-          { "min": 50, "max": 100, "label": "50–100", "k2o": 680 },
+          { "min": 50, "max": 100, "maxInclusive": true, "label": "50–100", "k2o": 680 },
           { "min": 100, "max": null, "label": ">100", "k2o": 360 }
         ],
         "notes": [

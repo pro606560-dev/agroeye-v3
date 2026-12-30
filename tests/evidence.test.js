@@ -67,9 +67,16 @@ for (const old of goldenCrops) compareCrop(old, crops.find((crop) => crop.id ===
 for (const guide of guides) {
   const old = goldenGuides.find((item) => item.cropId === guide.cropId);
   if (old) {
-    for (const field of ["summary", "fixes", "steps", "quality", "soilTestFertilizer"]) {
+    for (const field of ["summary", "fixes", "steps", "quality"]) {
       if (!same(old[field], guide[field])) broken.push(`${guide.cropId}.guide.${field}`);
     }
+    // ตารางปุ๋ยเดิม: เพิ่มได้เฉพาะ maxInclusive (ขอบบนตามต้นฉบับ) ตัวเลขห้ามเปลี่ยน และต้องมีหลักฐาน
+    const table = guide.soilTestFertilizer;
+    const plain = JSON.parse(JSON.stringify(table), (key, value) => (key === "maxInclusive" ? undefined : value));
+    if (!same(old.soilTestFertilizer, plain)) broken.push(`${guide.cropId}.guide.soilTestFertilizer`);
+    for (const part of ["om", "p", "k"]) table[part].forEach((value, i) => {
+      if (value.maxInclusive) added.push({ crop: guide.cropId, field: `guide.soilTestFertilizer.${part}[${i}]`, value, source: table.source });
+    });
     old.problems.forEach((before, i) => {
       const after = guide.problems[i];
       if (same(before, after)) return;

@@ -50,8 +50,8 @@ export interface SensorApprox {
 export type LabFormResult = { lab: Lab; error: null; field?: undefined } | { lab: null; error: string; field: LabKey };
 
 // หาขั้นในตารางที่ค่าตกอยู่: min ≤ ค่า < max (min หรือ max เป็น null = ไม่จำกัด)
-// ค่าที่ตรงขอบพอดีจึงตกขั้นบน เช่น OM 2.0 ในตาราง "1–2" กับ ">2" ได้ขั้น ">2" (เฉลยข้อ f6)
-// ยกเว้นขั้นที่ข้อมูลระบุ maxInclusive: ต้นฉบับเขียน "8–12" กับ ">12" ค่า 12 จึงอยู่ในขั้น "8–12" (ถั่วลิสง มะม่วง)
+// ขั้นที่ข้อมูลระบุ maxInclusive รวมค่าขอบบนด้วย: ต้นฉบับเขียน "1–2" กับ ">2" ค่า OM 2.0 จึงอยู่ในขั้น "1–2" (เฉลยข้อ f6)
+// มันสำปะหลัง OM 1.00 ต้นฉบับซ้อนกันเอง ("0.60–1.00" กับ "1.00–2.00") ใช้ขั้น "1.00–2.00"
 export function findBand(bands: Band[] | null | undefined, value: unknown): Band | null {
   if (typeof value !== "number" || !Number.isFinite(value) || !Array.isArray(bands)) return null;
   return bands.find((band) => (band.min === null || band.min <= value)

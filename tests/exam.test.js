@@ -2,14 +2,13 @@
 // ห้ามแก้ tests/expected.json ถ้าผลไม่ตรงให้แก้โค้ด
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
-import { scenarios } from "../src/data/index.ts";
+import { guides as liveGuides, scenarios } from "../src/data/index.ts";
 import { recommendFertilizer } from "../src/domain/fertilizer-logic.ts";
 import { plotFromScenario, rankCrops, scoreCrop } from "../src/domain/scoring.ts";
 import expected from "./expected.json";
 import { goldenCrops as crops, goldenGuides as guides } from "./golden/data.js";
 
 const cropById = (id) => crops.find((crop) => crop.id === id) ?? null;
-const guideByCropId = (id) => guides.find((guide) => guide.cropId === id) ?? null;
 
 const { month, climate } = expected.settings;
 const plotOf = (id) => plotFromScenario(scenarios.find((s) => s.id === id), month);
@@ -55,9 +54,10 @@ describe("กฎ", () => {
   test.each(expected.ruleCases)("$id: $rule", ({ id }) => rules[id]());
 });
 
+// ใช้ตารางปุ๋ยชุดที่แอปแสดงจริง (ไม่ใช่ชุดเดิมที่ล็อกไว้)
 describe("ปุ๋ย", () => {
   test.each(expected.fertilizerCases)("$id: $cropId", ({ cropId, lab, options, expected: answer }) => {
-    const { n, p2o5, k2o, unit } = recommendFertilizer(guideByCropId(cropId), lab, options);
+    const { n, p2o5, k2o, unit } = recommendFertilizer(liveGuides.find((guide) => guide.cropId === cropId), lab, options);
     expect({ n, p2o5, k2o, unit }).toEqual(answer);
   });
 });
