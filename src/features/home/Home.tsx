@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { cropById, guides } from "../../data/index.ts";
+import { PLOT_STEPS } from "../../domain/plot-draft.ts";
 import { loadSavedPlots } from "../../storage/plots-store.ts";
 import { CropDrawing } from "../../ui/Ground.tsx";
 import { Page, button } from "../../ui/parts.tsx";
@@ -12,7 +13,7 @@ export function Home() {
   const latest = loadSavedPlots()[0] ?? null;
   return (
     <Page title="อยากปลูกอะไร" nav>
-      <p>{latest ? <>จะเทียบกับ <strong>{plotTitle(latest)}</strong></> : "เลือกพืช แล้วบอกสภาพแปลง 4 ข้อ แอปจะบอกว่าต้องแก้อะไรก่อนปลูก"}</p>
+      <p>{latest ? <>จะเทียบกับ <strong>{plotTitle(latest)}</strong></> : `เลือกพืช แล้วบอกสภาพแปลง ${PLOT_STEPS.length} ข้อ แอปจะบอกว่าต้องแก้อะไรก่อนปลูก`}</p>
       <ul className={s.layers}>
         {guides.map((guide) => {
           const crop = cropById(guide.cropId)!;

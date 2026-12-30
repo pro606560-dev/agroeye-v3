@@ -25,7 +25,7 @@ async function checkLayout(page: Page) {
   expect(bad, page.url()).toEqual([]);
 }
 
-async function answer(page: Page, soil: string, ph: string, water: string, month: RegExp) {
+async function answer(page: Page, soil: string, ph: string, water: string, month: RegExp, light = "แดดจัด") {
   await page.getByLabel(soil).check();
   await page.getByRole("button", { name: "ถัดไป" }).click();
   await page.getByLabel(/ค่า pH จาก/).fill(ph);
@@ -33,6 +33,8 @@ async function answer(page: Page, soil: string, ph: string, water: string, month
   await page.getByLabel(water).check();
   await page.getByRole("button", { name: "ถัดไป" }).click();
   await page.getByRole("radio", { name: month }).check({ force: true });
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel(light).check();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -215,7 +217,7 @@ test("ย้อนกลับจากแผน: ระหว่างกรอ
   await page.goto("./");
   await page.getByRole("link", { name: "มันสำปะหลัง" }).click();
   await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./);
-  for (const title of ["ฝนตกหนักแล้ว น้ำขังนานไหม", "ดินเปรี้ยวแค่ไหน", "ดินในแปลงเป็นแบบไหน"]) {
+  for (const title of ["จะปลูกเดือนไหน", "ฝนตกหนักแล้ว น้ำขังนานไหม", "ดินเปรี้ยวแค่ไหน", "ดินในแปลงเป็นแบบไหน"]) {
     await page.goBack();
     await expect(page.locator("h1")).toHaveText(title);
   }
@@ -245,6 +247,8 @@ test("ย้อนกลับจากหน้าแนะนำพืช: ผ
   await page.getByLabel("น้ำไม่ขัง").check();
   await page.getByRole("button", { name: "ถัดไป" }).click();
   await page.getByRole("radio", { name: /^พ.ค./ }).check({ force: true });
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("แดดจัด").check();
   await page.getByRole("button", { name: "ดูพืชที่เหมาะ" }).click();
   await expect(page.locator("h1")).toHaveText("พืชที่เหมาะกับแปลง");
   await page.goBack();
@@ -275,7 +279,7 @@ test("เปิดลิงก์ฟอร์มตรง ๆ: บันทึ�
 test("ถั่วลิสงพร้อมปลูก: แถบบอกว่ายังไม่มีข้อมูลเดือนปลูก และยังไม่รู้เรื่องแดด", async ({ page }) => {
   const monthGap = "แอปยังไม่มีข้อมูลเดือนปลูกของถั่วลิสง ถามเกษตรอำเภอแม่ทะก่อน";
   await page.goto("./#/plot/new?step=soil");
-  await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./);
+  await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./, "ไม่ทราบ");
   await page.getByRole("button", { name: "ดูพืชที่เหมาะ" }).click();
   const peanut = page.getByRole("link", { name: /^ถั่วลิสง/ });
   await expect(peanut).toContainText(monthGap);
@@ -303,6 +307,8 @@ test("ไม่ทราบ pH: บอกที่ส่งดินตรวจ
   await page.getByLabel("น้ำไม่ขัง").check();
   await page.getByRole("button", { name: "ถัดไป" }).click();
   await page.getByRole("radio", { name: /^พ.ค./ }).check({ force: true });
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("แดดจัด").check();
   await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
   const row = page.getByRole("tabpanel").getByRole("listitem").filter({ hasText: hint });
   await expect(row).toHaveCount(1);
@@ -357,6 +363,8 @@ test("แตะรัวและเดินหน้าถอยหลัง�
   await page.getByLabel("น้ำไม่ขัง").check();
   await page.getByRole("button", { name: "ถัดไป" }).click();
   await page.getByRole("radio", { name: /^พ.ค./ }).check({ force: true });
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("แดดจัด").check();
   await page.getByRole("button", { name: "ดูแผนปลูก" }).evaluate((el: HTMLButtonElement) => { el.click(); el.click(); });
   await expect(page.locator("h1")).toHaveText("แผนปลูกมันสำปะหลัง");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ae3.plots")!).length)).toBe(1);
@@ -389,4 +397,39 @@ test("เครื่องช้า แตะถัดไปแล้วย้�
   await expect(page.locator("h1")).toHaveText("ดินในแปลงเป็นแบบไหน");
   await next.click();
   await expect(page.locator("h1")).toHaveText("ดินเปรี้ยวแค่ไหน");
+});
+
+test("แดดเป็นข้อที่ 5: ต้องตอบก่อน ใส่ชื่อได้ รูปขึ้นตอนไม่มีเน็ต และผลไม่บอกว่ายังไม่รู้เรื่องแดด", async ({ page, context }) => {
+  await page.goto("./");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => hasController(page)).toBe(true);
+  await page.getByRole("link", { name: "มันสำปะหลัง" }).click();
+  await context.setOffline(true);
+  await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./);
+  await expect(page.locator("h1")).toHaveText("แปลงได้แดดแบบไหน");
+  await expect(page.getByText("ข้อ 5 จาก 5")).toBeVisible();
+  await expect.poll(() => page.locator("form img").evaluateAll((all) => all.length > 0 && all.every((img) => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await checkLayout(page);
+  await page.getByLabel(/ชื่อแปลง/).fill("หลังบ้าน");
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.locator("h1")).toHaveText("แผนปลูกมันสำปะหลัง");
+  await expect(page.getByText("ยังไม่รู้เรื่องแดด")).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ae3.plots")!)[0].plot)).toMatchObject({ light: "full-sun", name: "หลังบ้าน" });
+});
+
+test("ข้อแดด: ไม่ตอบไปต่อไม่ได้ และแก้เดือนทีหลังไม่ถามชื่อปน", async ({ page }) => {
+  await page.goto("./#/plot/new?crop=cassava&step=soil");
+  await answer(page, "ดินร่วน", "6", "น้ำไม่ขัง", /^พ.ค./, "ไม่ทราบ");
+  await page.reload();
+  await expect(page.getByLabel("ไม่ทราบ")).toBeChecked();
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("ae3.draft")!); localStorage.setItem("ae3.draft", JSON.stringify({ ...d, light: null })); });
+  await page.reload(); // ร่างจากรุ่นก่อนที่ยังไม่มีข้อนี้
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.getByText("ยังไม่ได้เลือกคำตอบ")).toBeVisible();
+  await page.getByLabel("ร่มรำไร").check();
+  await page.getByRole("button", { name: "ดูแผนปลูก" }).click();
+  await expect(page.getByText(/แปลงร่ม แต่พืชนี้ต้องการแดดจัด/).first()).toBeVisible();
+  await page.getByRole("link", { name: /^เดือน/ }).click();
+  await expect(page.locator("h1")).toHaveText("จะปลูกเดือนไหน");
+  await expect(page.getByLabel(/ชื่อแปลง/)).toHaveCount(0);
 });

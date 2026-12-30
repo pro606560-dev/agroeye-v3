@@ -1,4 +1,4 @@
-// คำตอบระหว่างกรอกแปลง 4 คำถาม ไม่แตะหน้าจอ
+// คำตอบระหว่างกรอกแปลง 5 คำถาม ไม่แตะหน้าจอ
 // "unknown" = ผู้ใช้ตอบว่าไม่ทราบ ต่างจาก null ซึ่งแปลว่ายังไม่ได้ตอบ ตอนสร้างแปลงทั้งคู่กลายเป็น null
 
 import { PH_INPUT_MAX, PH_INPUT_MIN, PH_NORMAL_MAX, PH_NORMAL_MIN, PH_VERY_ACID_MAX } from "./config.ts";
@@ -20,8 +20,8 @@ export interface PlotDraft extends SoilTestAnswers {
 }
 
 export type PlotStep = "soil" | "ph" | "water" | "month" | "light" | "name";
-/** 4 คำถามหลัก ส่วนแสง (light) และชื่อ (name) แก้ทีหลังได้ */
-export const PLOT_STEPS: PlotStep[] = ["soil", "ph", "water", "month"];
+/** 5 คำถามของแปลงใหม่ ส่วนชื่อ (name) อยู่ท้ายข้อสุดท้ายและแก้ทีหลังได้ */
+export const PLOT_STEPS: PlotStep[] = ["soil", "ph", "water", "month", "light"];
 
 export function createDraft(): PlotDraft {
   return {
@@ -41,7 +41,7 @@ export function draftFromPlot(plot: Plot): PlotDraft {
     phUnknown: plot.ph === null,
     drainage: plot.drainage ?? UNKNOWN,
     month: plot.month ?? UNKNOWN,
-    light: plot.light,
+    light: plot.light ?? UNKNOWN,
   };
 }
 

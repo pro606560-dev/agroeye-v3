@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// คำตอบ 4 คำถาม → แปลง และการแก้คำตอบของแปลงที่บันทึกแล้ว
+// คำตอบ 5 คำถาม → แปลง และการแก้คำตอบของแปลงที่บันทึกแล้ว
 import { beforeEach, expect, test } from "vitest";
 import { UNKNOWN, buildPlot, createDraft, draftFromPlot, phError, phWord, stepError } from "../src/domain/plot-draft.ts";
 import { correctLatestRound, findSavedPlot, latestLab, loadSavedPlots, makeRound, saveLabResult, saveRound } from "../src/storage/plots-store.ts";
@@ -14,9 +14,9 @@ test("ตอบครบได้แปลงตามที่ตอบ แล�
 });
 
 test("ยังไม่ตอบไปต่อไม่ได้ แต่ตอบว่าไม่ทราบไปต่อได้", () => {
-  for (const step of ["soil", "ph", "water", "month"]) {
+  for (const step of ["soil", "ph", "water", "month", "light"]) {
     expect(stepError(createDraft(), step)).not.toBeNull();
-    expect(stepError({ ...createDraft(), texture: UNKNOWN, phUnknown: true, drainage: UNKNOWN, month: UNKNOWN }, step)).toBeNull();
+    expect(stepError({ ...createDraft(), texture: UNKNOWN, phUnknown: true, drainage: UNKNOWN, month: UNKNOWN, light: UNKNOWN }, step)).toBeNull();
   }
 });
 

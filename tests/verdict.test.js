@@ -38,7 +38,7 @@ test("ดิน น้ำ หรือแสงได้ 0 ต้องไม่
     }
 });
 
-test("แปลงดีและตอบครบ 4 ข้อ = พร้อมปลูก แม้ยังไม่ตอบเรื่องแสง", () => {
+test("แปลงดีแต่ไม่ทราบเรื่องแสง = ยังพร้อมปลูก", () => {
   expect(plan({ light: null }, "maize").headline).toBe("พร้อมปลูก");
   expect(plan({}, "cassava").verdict.status).toBe("ready");
 });

@@ -1,4 +1,4 @@
-// กรอกแปลง หน้าละ 1 คำถาม ใช้ทั้งเพิ่มแปลงใหม่ (4 คำถาม) และแก้คำตอบทีละข้อ
+// กรอกแปลง หน้าละ 1 คำถาม ใช้ทั้งเพิ่มแปลงใหม่ (5 คำถาม) และแก้คำตอบทีละข้อ
 // ขั้นอยู่ใน URL (?step=) ปุ่มย้อนกลับของโทรศัพท์จึงถอยทีละคำถาม
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
@@ -96,21 +96,18 @@ function NameField({ draft, change }: StepProps) {
 function MonthStep({ draft, change }: StepProps) {
   const thisMonth = new Date().getMonth() + 1;
   return (
-    <>
-      <fieldset className={s.group}>
-        <legend className={s.hidden}>{TITLES.month}</legend>
-        <div className={s.months}>
-          {MONTH_NAMES.map((name, index) => (
-            <label key={name}>
-              <input type="radio" name="month" checked={draft.month === index + 1} onChange={() => change({ month: index + 1 })} />
-              <span>{name}{index + 1 === thisMonth && <small>เดือนนี้</small>}</span>
-            </label>
-          ))}
-        </div>
-        <Choice name="month" title="ยังไม่รู้เดือน" checked={draft.month === UNKNOWN} onPick={() => change({ month: UNKNOWN })} />
-      </fieldset>
-      <NameField draft={draft} change={change} />
-    </>
+    <fieldset className={s.group}>
+      <legend className={s.hidden}>{TITLES.month}</legend>
+      <div className={s.months}>
+        {MONTH_NAMES.map((name, index) => (
+          <label key={name}>
+            <input type="radio" name="month" checked={draft.month === index + 1} onChange={() => change({ month: index + 1 })} />
+            <span>{name}{index + 1 === thisMonth && <small>เดือนนี้</small>}</span>
+          </label>
+        ))}
+      </div>
+      <Choice name="month" title="ยังไม่รู้เดือน" checked={draft.month === UNKNOWN} onPick={() => change({ month: UNKNOWN })} />
+    </fieldset>
   );
 }
 
@@ -240,6 +237,7 @@ export function PlotForm() {
         {step === "water" && <WaterStep {...props} />}
         {step === "month" && <MonthStep {...props} />}
         {step === "light" && <LightStep {...props} />}
+        {isNew && isLast && <NameField {...props} />}
         {step === "name" && <NameField {...props} />}
         <div role="alert">{error && <Notice kind="warn">{error}</Notice>}</div>
         <button type="submit" className={button.primary}>{!isNew ? "บันทึกคำตอบ" : isLast ? (cropId ? "ดูแผนปลูก" : "ดูพืชที่เหมาะ") : "ถัดไป"}</button>
